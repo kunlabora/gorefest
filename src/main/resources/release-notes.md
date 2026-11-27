@@ -5,6 +5,17 @@ Shown in the app at /release-notes. Newest first. The shape is strict (ReleaseNo
 "## <version> · <yyyy-mm-dd>", then "### New", "### Changed" or "### Fixed", each with "- " lines in players' words.
 -->
 
+## 2.5.1 · 2026-11-27
+
+### Changed
+
+- The server blocks addresses that attack it, and the privacy notice says how: who sees an attacking address, and that traffic counts are kept for about a year without the full IP address.
+
+### Fixed
+
+- On a phone, tapping Boardfest in the top bar takes you home, so you no longer get stuck on your collection.
+- With only past game days, the home page says no game day is planned instead of showing an empty space.
+
 ## 2.5.0 · 2026-11-17
 
 ### New
