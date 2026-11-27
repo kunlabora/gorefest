@@ -153,8 +153,8 @@ fun FlowContent.band(sunk: Boolean = false, classes: String = "", content: DIV.(
 /** Copy on one side, the picture on the other: two columns from 720px, stacked below. */
 fun FlowContent.split(classes: String = "", content: DIV.() -> Unit) = div(("gf-split " + classes).trim()) { content() }
 
-/** The brand in the app bar: the five-dot die from the favicon, then the name. */
-fun FlowContent.wordmark() = span("gf-wordmark") {
+/** The brand in the app bar, and the way home on every page at any width: phones hide the nav (WEB-23). Signed out, home is sign-in. */
+fun FlowContent.wordmark() = a("/", classes = "gf-wordmark") {
     unsafe {
         +"""<svg class="gf-wordmark__logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><g><circle cx="10" cy="10" r="2.9"/><circle cx="22" cy="10" r="2.9"/><circle cx="16" cy="16" r="2.9"/><circle cx="10" cy="22" r="2.9"/><circle cx="22" cy="22" r="2.9"/></g></svg>"""
     }

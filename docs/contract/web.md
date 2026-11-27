@@ -12,6 +12,10 @@ What every page promises, whatever the feature.
 - **WEB-4** Every page configures htmx so refusals are shown, not swallowed.
 - **WEB-5** A page that isn't there answers not found with a page that says nothing about why and offers a way home.
 
+## Getting around
+
+- **WEB-23** Every page has a way home at any screen width: the wordmark in the app bar leads to the game days (sign-in when signed out), so a phone, where the nav is hidden, is never left with only the browser's back button.
+
 ## Theme
 
 - **WEB-6** The chosen light or dark theme is applied before the page paints.

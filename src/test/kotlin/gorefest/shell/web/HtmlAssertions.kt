@@ -20,6 +20,13 @@ suspend fun HttpResponse.page(): Document = Jsoup.parse(bodyAsText()).also {
     it.shouldGroupEveryChoice()
     it.shouldHaveSoundStructure()
     it.shouldTellAlikeControlsApart()
+    it.shouldHaveAWayHome()
+}
+
+/** The app bar links home outside the nav, which phones hide, so no page leaves a phone with only the back button (WEB-23). */
+fun Element.shouldHaveAWayHome() {
+    val home = select(".gf-appbar a[href=/]").filter { it.closest(".gf-nav") == null }
+    withClue("the app bar has a link home outside the nav") { home.isNotEmpty() shouldBe true }
 }
 
 /** Parses an htmx fragment: exactly one top-level element, returned for swapping. */

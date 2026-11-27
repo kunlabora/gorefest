@@ -308,6 +308,8 @@ div.gf-tile { cursor: default; }
 
 /* ---------- Brand wordmark in the app bar ---------- */
 .gf-wordmark { flex: 1; display: inline-flex; align-items: center; gap: 10px; font: 800 21px/1 var(--font-display); letter-spacing: -.02em; color: var(--ink); }
+/* The wordmark is the way home on every page (WEB-23): phones hide the nav, so nothing may hide it. */
+a.gf-wordmark { text-decoration: none; border-radius: var(--radius-sm); }
 .gf-wordmark__logo { width: 30px; height: 30px; flex: none; }
 .gf-wordmark__logo rect { fill: var(--brand); }
 .gf-wordmark__logo g { fill: var(--on-brand); }
