@@ -35,6 +35,7 @@ Prefix: `GD`
 - **GD-20** The hub shows the title, date, place and how many are going, and lists the players by initials and name, with what they bring, "You" and the host; a player without a name shows as "Someone".
 - **GD-21** The home page shows only game days I host or joined: the next one as the hero with the one step I still owe it, later ones under Coming up, and past ones latest first.
 - **GD-22** With no game days, the home page explains how to host one or find a date.
+- **GD-35** With nothing coming up but game days behind me, the home page says no game day is planned where the next one would be, instead of leaving the space empty.
 
 ## Readiness
 

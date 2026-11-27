@@ -207,6 +207,18 @@ class GameDayRoutesTest {
     }
 
     @Test
+    @Obligation("GD-35")
+    fun `with only past game days, the home page says no game day is planned`() = webTest { client ->
+        client.htmxPost("/gamedays", validForm)
+        client.submitForm("/gamedays/00000000-0000-0000-0000-000000000001/cancel", parameters {})
+
+        val page = client.get("/").page()
+
+        page.one(".gf-home__main .gf-empty__title").text() shouldBe "No game day planned"
+        page.one(".gf-home__past a.gf-daycard")
+    }
+
+    @Test
     fun `hosting starts from a form that posts with htmx`() = webTest { client ->
         val form = client.get("/gamedays/new").page().one("form")
 

@@ -119,6 +119,8 @@ fun HTML.homePage(view: HomeView) = page(
             div("gf-home__main") {
                 if (view.next != null) nextGameDay(view.next, view.today)
                 else if (nothingYet) emptyState("No game days yet", "Got an invite? Tap the link in your group chat. Or host one yourself, or ask your group which date works.")
+                // Only past game days, a poll or a game night: say so here rather than leave the hero's place empty (GD-35).
+                else emptyState("No game day planned", "Host the next one, or ask your group which date works.")
             }
             div("gf-home__aside") {
                 // The one brand fill is the next step; without a game day, hosting takes it.
