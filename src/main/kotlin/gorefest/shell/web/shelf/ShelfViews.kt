@@ -142,7 +142,7 @@ fun TagConsumer<*>.bringList(gameDay: GameDaySummary, rows: List<BringRow>, link
 
 /**
  * Search results land in a grid like the collection's, above it; empty until something is searched. After a search ([query]),
- * a game that isn't on BGG can be added from here (U28). [announcement] overrides what the region says changed.
+ * a game that isn't on BGG can be added from here (U28), unless BGG isn't answering. [announcement] overrides what the region says changed.
  */
 fun TagConsumer<*>.searchResults(
     gameDay: GameDaySummary, rows: List<BringRow>, bggUnavailable: Boolean, nothingFor: String? = null, query: String? = null,
@@ -155,7 +155,8 @@ fun TagConsumer<*>.searchResults(
         sectionHeading("Found")
         ul("gf-bring-grid") { rows.forEach { consumer.bringItem(gameDay, it, readOnly = false, prefix = "search") } }
     } else if (nothingFor != null) p("gf-small gf-muted gf-search-empty") { +"Nothing found for \u201c$nothingFor\u201d. Try another spelling." }
-    if (query != null) p("gf-small gf-muted gf-unlisted-offer") {
+    // Not while BGG is down: the game may well be there.
+    if (query != null && !bggUnavailable) p("gf-small gf-muted gf-unlisted-offer") {
         +"Not on BGG, like a friend's own game? "
         textButton("Add it yourself") {
             id = "unlisted-offer"

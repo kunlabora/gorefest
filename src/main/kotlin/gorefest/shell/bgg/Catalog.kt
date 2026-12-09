@@ -42,8 +42,8 @@ class Catalog(private val db: Database) {
     suspend fun refreshCached(source: Collection<Game>, at: Instant) = put(source.filter { games.containsKey(it.id) }, at)
 
     /**
-     * Adds a game that isn't on BGG, for everyone, and gives it back; when one by that name (ignoring case and spacing) is
-     * already there, gives that one back unchanged instead. The values must have no [UnlistedGame.problems].
+     * Adds a game that isn't on BGG, for everyone, and gives it back; when a game by that name (ignoring case and spacing) is
+     * already there, added or known from BGG, gives that one back unchanged instead. The values must have no [UnlistedGame.problems].
      * Nobody is recorded as having added it.
      */
     suspend fun addUnlisted(name: String, minPlayers: Int, maxPlayers: Int, minutes: Int, at: Instant): Game {
@@ -51,7 +51,7 @@ class Catalog(private val db: Database) {
             val connection = contextOf<Tx>().connection
             // One at a time, so two people adding the same game at once get the same one.
             connection.prepareStatement("select pg_advisory_xact_lock(hashtext('unlisted_games'))").use { it.execute() }
-            val existing = connection.prepareStatement("select data from games where bgg_id < 0").use { st ->
+            val existing = connection.prepareStatement("select data from games").use { st ->
                 st.executeQuery().use { rs ->
                     generateSequence { if (rs.next()) json.decodeFromString(Game.serializer(), rs.getString(1)) else null }
                         .firstOrNull { UnlistedGame.sameName(it.name, name) }

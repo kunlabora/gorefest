@@ -122,6 +122,12 @@ class UnlistedGameTest {
             it.one("#unlisted-min-players-error").text() shouldBe "Players go from 1 to 20."
         }
         client.add("x".repeat(81)).fragment().one("#unlisted-name-error").text() shouldBe "Keep the name to 80 characters."
+        client.add("Kim's Castles", minutes = "").fragment().one("#unlisted-minutes-error").text() shouldBe "A game takes between 5 and 1440 minutes."
+        client.add("Kim's Castles", max = "abc").fragment().let {
+            it.one("#unlisted-max-players-error").text() shouldBe "Players go from 1 to 20."
+            it.one("input[name=maxPlayers]").`val`() shouldBe "abc"
+        }
+        app.catalog.all().shouldBeEmpty()
     }
 
     @Test
@@ -157,8 +163,33 @@ class UnlistedGameTest {
         test.webTest(session = kim) { client ->
             client.add("Kim's Castles").status shouldBe HttpStatusCode.NotFound
             client.htmxGet("/gamedays/$gorefest7/bring/unlisted?name=x").status shouldBe HttpStatusCode.NotFound
-            client.get("/gamedays/$gorefest7/bring").page().select("#unlisted-offer").shouldBeEmpty()
+            // A cancelled game day has no bring page at all; an ended one searches without the offer.
+            val search = client.htmxGet("/gamedays/$gorefest7/bring/search?q=Kim")
+            if (search.status == HttpStatusCode.OK) search.fragment().select("#unlisted-offer").shouldBeEmpty()
+            else search.status shouldBe HttpStatusCode.NotFound
         }
         app.catalog.all().shouldBeEmpty()
+    }
+
+    @Test
+    @Obligation("SH-43")
+    fun `a name BGG has brings the BGG game`() = test.webTest(session = kim) { client ->
+        val azul = gorefest.shell.bgg.DevCatalog.games.first { it.name == "Azul" }
+        app.catalog.put(listOf(azul), test.clock.instant())
+
+        client.add(" azul ").fragment()
+
+        app.catalog.all().map { it.id } shouldContainExactly listOf(azul.id)
+        app.shelves.of(gorefest7).map { it.game } shouldContainExactly listOf(azul.id)
+    }
+
+    @Test
+    @Obligation("SH-43")
+    fun `adding isn't offered while BGG isn't answering`() {
+        val gameDay = app.gameDaysById.getValue(gorefest7)
+        fun render(down: Boolean) = org.jsoup.Jsoup.parse(kotlinx.html.stream.createHTML().apply { searchResults(gameDay, emptyList(), down, "castles", "castles") }.finalize())
+
+        render(down = false).select("#unlisted-offer").size shouldBe 1
+        render(down = true).select("#unlisted-offer").shouldBeEmpty()
     }
 }

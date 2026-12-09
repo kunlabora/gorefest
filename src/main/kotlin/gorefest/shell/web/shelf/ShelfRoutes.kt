@@ -90,7 +90,8 @@ fun Route.shelfRoutes(app: App) {
             val result = app.gameSearch.search(query)
             val shelf = app.shelves.of(gameDay.id)
             respondFragment {
-                searchResults(gameDay, result.games.map { bringRow(it, shelf, me) }, result.bggUnavailable, result.nothingFor(query), query.trim().takeUnless { result.tooShort })
+                searchResults(gameDay, result.games.map { bringRow(it, shelf, me) }, result.bggUnavailable, result.nothingFor(query),
+                    query.trim().takeUnless { result.tooShort || gameDay.closed })
             }
         }
     }

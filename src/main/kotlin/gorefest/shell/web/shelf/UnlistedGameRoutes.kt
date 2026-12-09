@@ -43,8 +43,9 @@ fun Route.unlistedGameRoutes(app: App) {
             val typed = UnlistedGameForm(params["name"].orEmpty(), params["minPlayers"].orEmpty().trim(), params["maxPlayers"].orEmpty().trim(), params["minutes"].orEmpty().trim())
             val numbers = listOf(typed.minPlayers, typed.maxPlayers, typed.minutes).map { it.toIntOrNull() }
             val problems = UnlistedGame.problems(typed.name, numbers[0], numbers[1], numbers[2])
-            val (min, max, minutes) = numbers.filterNotNull()
             if (problems.isNotEmpty()) return@authenticated respondFragment { unlistedGameForm(gameDay, typed.copy(problems = problems)) }
+            // No problems means all three are numbers.
+            val (min, max, minutes) = numbers.filterNotNull()
             val game = app.catalog.addUnlisted(typed.name, min, max, minutes, app.clock.instant())
             val decision = app.commands.handle(BringGameDecider, BringGame(gameDay.id, me.id, game.id, bringing = true))
             if (!isHtmx) return@authenticated redirect("/gamedays/${gameDay.id}/bring")
