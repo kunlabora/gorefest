@@ -61,6 +61,8 @@ class PrivacyNoticeTest {
         page.one("#ask").text() shouldContain "change your email address yourself"
         page.one("#ask").text() shouldContain "unlink your BGG account"
         page.one("#keep").text() shouldContain "Nobody checks that the account is yours"
+        page.one("#keep").text() shouldContain "Everyone on Boardfest can find it"
+        page.one("#long").text() shouldContain "Games you added because they aren't on BGG stay for everyone"
         page.one("#others").text() shouldContain "I get a mail"
         page.one("#long").text() shouldContain "two years"
         page.one("#long").text() shouldContain "leave game days still to come"
