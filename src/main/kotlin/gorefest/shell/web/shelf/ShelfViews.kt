@@ -2,6 +2,8 @@ package gorefest.shell.web.shelf
 
 import gorefest.core.PlayerId
 import gorefest.core.game.Game
+import gorefest.core.game.UnlistedGame
+import gorefest.core.game.UnlistedGame.Problem
 import gorefest.core.gameday.GameDaySummary
 import gorefest.core.gameday.MAX_WISHES
 import gorefest.shell.web.CurrentPlayer
@@ -138,15 +140,80 @@ fun TagConsumer<*>.bringList(gameDay: GameDaySummary, rows: List<BringRow>, link
     ul("gf-bring-grid") { rows.forEach { bringItem(gameDay, it, readOnly = gameDay.closed) } }
 }
 
-/** Search results land in a grid like the collection's, above it; empty until something is searched. */
-fun TagConsumer<*>.searchResults(gameDay: GameDaySummary, rows: List<BringRow>, bggUnavailable: Boolean, nothingFor: String? = null) = div("gf-bring__results") {
+/**
+ * Search results land in a grid like the collection's, above it; empty until something is searched. After a search ([query]),
+ * a game that isn't on BGG can be added from here (U28). [announcement] overrides what the region says changed.
+ */
+fun TagConsumer<*>.searchResults(
+    gameDay: GameDaySummary, rows: List<BringRow>, bggUnavailable: Boolean, nothingFor: String? = null, query: String? = null,
+    announcement: String? = null,
+) = div("gf-bring__results") {
     id = "search-results"
-    announce(searchAnnouncement(rows.size, nothingFor))
+    announce(announcement ?: searchAnnouncement(rows.size, nothingFor))
     if (bggUnavailable) p("gf-small gf-muted") { +"BGG isn't answering right now, so these are only games we already know." }
     if (rows.isNotEmpty()) {
         sectionHeading("Found")
         ul("gf-bring-grid") { rows.forEach { consumer.bringItem(gameDay, it, readOnly = false, prefix = "search") } }
     } else if (nothingFor != null) p("gf-small gf-muted gf-search-empty") { +"Nothing found for \u201c$nothingFor\u201d. Try another spelling." }
+    if (query != null) p("gf-small gf-muted gf-unlisted-offer") {
+        +"Not on BGG, like a friend's own game? "
+        textButton("Add it yourself") {
+            id = "unlisted-offer"
+            hx("get", "/gamedays/${gameDay.id}/bring/unlisted?name=${query.urlEncoded()}")
+            hx("target", "#search-results")
+            hx("swap", "outerHTML")
+        }
+    }
+}
+
+/** What someone typed into the form for a game that isn't on BGG, and what's wrong with it. */
+data class UnlistedGameForm(
+    val name: String = "", val minPlayers: String = "", val maxPlayers: String = "", val minutes: String = "", val problems: Set<Problem> = emptySet(),
+)
+
+/** The form for a game that isn't on BGG (U28), in place of the search results; adding it also brings it. */
+fun TagConsumer<*>.unlistedGameForm(gameDay: GameDaySummary, form: UnlistedGameForm) = div("gf-bring__results") {
+    id = "search-results"
+    announce(if (form.problems.isEmpty()) "Add a game that's not on BGG" else "Check the game's details")
+    form(action = "/gamedays/${gameDay.id}/bring/unlisted", method = FormMethod.post, classes = "gf-card gf-unlisted-form") {
+        hx("post", "/gamedays/${gameDay.id}/bring/unlisted")
+        hx("target", "#search-results")
+        hx("swap", "outerHTML")
+        sectionHeading("Add a game that's not on BGG")
+        p("gf-small gf-muted") { +"Everyone can find it in search afterwards and bring their own copy. Players and time help pick it for the right table." }
+        field("unlisted-name", "Name", error = form.problems.firstOrNull { it == Problem.NAME_MISSING || it == Problem.NAME_TOO_LONG }?.text()) {
+            fieldInput("name") { required = true; maxLength = UnlistedGame.MAX_NAME_LENGTH.toString(); value = form.name }
+        }
+        val minBad = form.minPlayers.toIntOrNull()?.let { it in 1..UnlistedGame.MAX_PLAYERS } != true
+        val playersError = form.problems.firstOrNull { it == Problem.PLAYERS_OUT_OF_RANGE || it == Problem.PLAYERS_THE_WRONG_WAY_ROUND }?.text()
+        div("gf-newform__two") {
+            field("unlisted-min-players", "Fewest players", error = playersError?.takeIf { minBad }) {
+                wholeNumberInput("minPlayers", form.minPlayers, 1, UnlistedGame.MAX_PLAYERS)
+            }
+            field("unlisted-max-players", "Most players", error = playersError?.takeIf { !minBad }) {
+                wholeNumberInput("maxPlayers", form.maxPlayers, 1, UnlistedGame.MAX_PLAYERS)
+            }
+        }
+        field("unlisted-minutes", "Minutes for a game", hint = "Roughly, for a group that knows it.", error = form.problems.firstOrNull { it == Problem.MINUTES_OUT_OF_RANGE }?.text()) {
+            wholeNumberInput("minutes", form.minutes, UnlistedGame.MIN_MINUTES, UnlistedGame.MAX_MINUTES)
+        }
+        div("gf-unlisted-form__actions") {
+            actionButton("Add and bring it", ButtonStyle.PRIMARY, submit = true, spinner = true)
+            textButton("Never mind") {
+                hx("get", "/gamedays/${gameDay.id}/bring/search")
+                hx("target", "#search-results")
+                hx("swap", "outerHTML")
+            }
+        }
+    }
+}
+
+fun Problem.text(): String = when (this) {
+    Problem.NAME_MISSING -> "Give the game a name."
+    Problem.NAME_TOO_LONG -> "Keep the name to ${UnlistedGame.MAX_NAME_LENGTH} characters."
+    Problem.PLAYERS_OUT_OF_RANGE -> "Players go from 1 to ${UnlistedGame.MAX_PLAYERS}."
+    Problem.PLAYERS_THE_WRONG_WAY_ROUND -> "The most players can't be fewer than the fewest."
+    Problem.MINUTES_OUT_OF_RANGE -> "A game takes between ${UnlistedGame.MIN_MINUTES} and ${UnlistedGame.MAX_MINUTES} minutes."
 }
 
 /** One game as a tile with its tick. Search results use [prefix] "search" so they don't share ids with the same game in the list. */

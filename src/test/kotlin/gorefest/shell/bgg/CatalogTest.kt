@@ -8,6 +8,10 @@ import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 
 class CatalogTest {
     private val brass = DevCatalog.games.first { it.name == "Brass: Birmingham" }
@@ -41,5 +45,56 @@ class CatalogTest {
         catalog[brass.id]?.thumbnail shouldBe "/new.webp"
         catalog[other.id] shouldBe null
         Catalog(TestDatabase.db).also { it.load() }[brass.id]?.thumbnail shouldBe "/new.webp"
+    }
+
+    @Test
+    @Obligation("SH-38", "SH-41")
+    suspend fun `an added game gets an id below zero, is found by search, and survives a restart`() {
+        val catalog = Catalog(TestDatabase.db)
+
+        val castles = catalog.addUnlisted("Kim's Castles", 2, 4, 45, Instant.EPOCH)
+        val other = catalog.addUnlisted("Moat", 1, 2, 20, Instant.EPOCH)
+
+        castles.id.value shouldBe -1
+        other.id.value shouldBe -2
+        catalog.search("castles") shouldBe listOf(castles)
+        Catalog(TestDatabase.db).also { it.load() }[castles.id] shouldBe castles
+    }
+
+    @Test
+    @Obligation("SH-39")
+    suspend fun `adding a name that is already there gives back that game, unchanged`() {
+        val catalog = Catalog(TestDatabase.db)
+        val castles = catalog.addUnlisted("Kim's Castles", 2, 4, 45, Instant.EPOCH)
+
+        catalog.addUnlisted("  kim's   castles", 3, 6, 90, Instant.EPOCH) shouldBe castles
+        catalog.all().size shouldBe 1
+    }
+
+    @Test
+    @Obligation("SH-39")
+    suspend fun `two people adding the same game at once get the same one`() {
+        val one = Catalog(TestDatabase.db)
+        val other = Catalog(TestDatabase.db)
+
+        val added = coroutineScope {
+            (1..8).map { i -> async(Dispatchers.IO) { (if (i % 2 == 0) one else other).addUnlisted("Kim's Castles", 2, 4, 45, Instant.EPOCH) } }.awaitAll()
+        }
+
+        added.map { it.id }.toSet().size shouldBe 1
+        Catalog(TestDatabase.db).also { it.load() }.all().size shouldBe 1
+    }
+
+    @Test
+    @Obligation("SH-41")
+    suspend fun `data from BGG never replaces an added game`() {
+        val catalog = Catalog(TestDatabase.db)
+        val castles = catalog.addUnlisted("Kim's Castles", 2, 4, 45, Instant.EPOCH)
+
+        catalog.put(listOf(brass.copy(id = castles.id)), Instant.EPOCH)
+        catalog.refreshCached(listOf(brass.copy(id = castles.id)), Instant.EPOCH)
+
+        catalog[castles.id] shouldBe castles
+        Catalog(TestDatabase.db).also { it.load() }[castles.id] shouldBe castles
     }
 }

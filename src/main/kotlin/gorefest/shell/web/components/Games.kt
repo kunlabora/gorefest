@@ -47,6 +47,7 @@ val Game.facts: String
         playtimeText,
         weightLabel,
         if (minPlayers == maxPlayers) "$minPlayers" else "$minPlayers–$maxPlayers",
+        if (onBgg) "" else "not on BGG",
     ).filter { it.isNotBlank() }.joinToString(" · ")
 
 /** BGG category / mechanic name fragments, most telling first, and the short word each one gives. */
@@ -87,10 +88,16 @@ val Game.typeText: String get() = typeWords.joinToString(" · ")
 /** The game's page on BoardGameGeek, which we credit wherever its data is shown. */
 val Game.bggUrl: String get() = "https://boardgamegeek.com/boardgame/${id.value}"
 
-/** The game's name as a link to its BGG page. For places that aren't buttons or labels themselves. */
-fun FlowContent.bggNameLink(game: Game) = a(game.bggUrl, target = "_blank", classes = "gf-bgglink") {
-    attributes["rel"] = "noopener noreferrer"
-    +game.name
+/**
+ * The game's name as a link to its BGG page. For places that aren't buttons or labels themselves. A game that isn't on
+ * BGG (U28) has no page there, so its name stands alone.
+ */
+fun FlowContent.bggNameLink(game: Game) {
+    if (!game.onBgg) return span("gf-unlisted") { +game.name }
+    a(game.bggUrl, target = "_blank", classes = "gf-bgglink") {
+        attributes["rel"] = "noopener noreferrer"
+        +game.name
+    }
 }
 
 /**
@@ -120,7 +127,7 @@ fun FlowContent.art(game: Game, extraClasses: String = "", extraStyle: String = 
     } else {
         span("gf-art gf-art--missing $extraClasses".trim()) {
             if (extraStyle.isNotBlank()) style = extraStyle
-            attributes["data-hue"] = (game.id.value % 3).toString()
+            attributes["data-hue"] = Math.floorMod(game.id.value, 3).toString()
             span("gf-art__mono") { attributes["aria-hidden"] = "true"; +initials(game.name) }
         }
     }

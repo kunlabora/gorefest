@@ -51,6 +51,14 @@ What people bring to a game day, the games they really want to play, and asking 
 - **SH-35** A player can mark a game in their collection, or on the shelf of a game day they joined, as one they can explain, and take it back; marking it again changes nothing. The mark holds on every game day. The collection page also lists marked games outside the collection, so every mark can be taken back.
 - **SH-36** On a game day's shelf, a game shows which of the game day's players can explain it; nobody outside the game day sees it.
 
+## Games not on BGG
+
+- **SH-38** After searching on the bring page of a game day still to be played, a member can add a game that isn't on BGG (a name, the fewest and most players, and minutes for a game); it goes on the shelf as theirs at once, and from then on everyone finds it in search, on any game day.
+- **SH-39** Adding a game whose name is already taken by an added game (ignoring case and spacing) uses that game rather than making a second, even when two people add it at the same moment.
+- **SH-40** The form refuses a blank or over-long name, players outside 1–20 or the most below the fewest, and minutes outside 5–1440, saying why next to the field and keeping what was typed.
+- **SH-41** A game that isn't on BGG shows its name without a BGG link and says "not on BGG" in its facts; data from BGG never replaces it, and nobody is recorded as having added it.
+- **SH-42** Only members can add a game from a game day's bring page, and not once the game day has ended or was cancelled.
+
 ## Erasure
 
 - **SH-34** When a player is erased, a game day still to be played loses their games, hearts and bring requests (asked or asked of them), which stop counting against any limit; closed game days keep them as history.

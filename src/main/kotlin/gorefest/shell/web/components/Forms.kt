@@ -56,6 +56,16 @@ context(field: FieldControl)
 fun FlowContent.fieldInput(name: String, type: InputType = InputType.text, configure: INPUT.() -> Unit = {}) =
     input(type, name = name, classes = "gf-input") { with(field) { tie() }; configure() }
 
+/** A required whole number between [min] and [max] for the field around it, keeping what was typed ([value]). */
+context(field: FieldControl)
+fun FlowContent.wholeNumberInput(name: String, value: String, min: Int, max: Int) = fieldInput(name, InputType.number) {
+    required = true
+    this.min = min.toString()
+    this.max = max.toString()
+    attributes["inputmode"] = "numeric"
+    this.value = value
+}
+
 fun FlowContent.hiddenInput(name: String, value: String) = input(InputType.hidden, name = name) { this.value = value }
 
 /**

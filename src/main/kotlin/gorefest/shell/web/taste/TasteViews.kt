@@ -58,7 +58,7 @@ private fun FlowContent.wizardContent(step: WizardStep) {
             hiddenInput("basis", pair.basis.name)
             hiddenInput("step", round.step.toString())
             hiddenInput("stable", round.stableSteps.toString())
-            hiddenInput("asked", round.asked.joinToString(",") { it.joinToString("-") })
+            hiddenInput("asked", round.asked.joinToString(",") { it.joinToString(PAIR_SEPARATOR) })
             hiddenInput("top", round.top.joinToString(","))
             hiddenInput("mode", if (step.topUp) "topup" else "full")
             duel(pair.a, pair.b, keyIds = true)

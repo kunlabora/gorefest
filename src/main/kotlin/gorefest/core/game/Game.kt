@@ -32,6 +32,10 @@ data class Game(
     /** How popular the game is (1 = most), for anchors everyone knows; null when unranked. Stored as "rank" in the cache. */
     @SerialName("rank") val popularityRank: Int? = null,
 ) {
+    /** False for a game a player added because BGG doesn't have it (U28): those have ids below zero. */
+    val onBgg: Boolean
+        get() = id.value > 0
+
     /** Player counts the game plays well at: the poll's recommendations, or the box range if nobody voted. */
     val goodPlayerCounts: Set<Int>
         get() = (bestPlayers + recommendedPlayers).ifEmpty { (minPlayers..maxPlayers).toSet() }

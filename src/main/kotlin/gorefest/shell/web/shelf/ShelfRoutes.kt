@@ -36,6 +36,9 @@ import io.ktor.server.routing.post
 
 context(login: Login)
 fun Route.shelfRoutes(app: App) {
+    unlistedGameRoutes(app)
+
+
     get("/gamedays/{id}/bring") {
         authenticated {
             val me = contextOf<CurrentPlayer>()
@@ -86,7 +89,9 @@ fun Route.shelfRoutes(app: App) {
             val query = call.parameters["q"].orEmpty()
             val result = app.gameSearch.search(query)
             val shelf = app.shelves.of(gameDay.id)
-            respondFragment { searchResults(gameDay, result.games.map { bringRow(it, shelf, me) }, result.bggUnavailable, result.nothingFor(query)) }
+            respondFragment {
+                searchResults(gameDay, result.games.map { bringRow(it, shelf, me) }, result.bggUnavailable, result.nothingFor(query), query.trim().takeUnless { result.tooShort })
+            }
         }
     }
 
@@ -191,7 +196,7 @@ private suspend fun RoutingContext.respondBringDecision(
     }
 }
 
-private fun bringRow(game: Game, shelf: List<ShelfGame>, me: CurrentPlayer): BringRow {
+internal fun bringRow(game: Game, shelf: List<ShelfGame>, me: CurrentPlayer): BringRow {
     val entry = shelf.firstOrNull { it.game == game.id }
     return BringRow(game, bringing = entry != null && me.id in entry.owners)
 }

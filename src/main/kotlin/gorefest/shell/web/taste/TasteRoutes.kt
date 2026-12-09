@@ -127,11 +127,14 @@ fun Route.tasteRoutes(app: App) {
     }
 }
 
+/** Between the two ids of an asked pair; not "-", because games not on BGG have negative ids (U28). */
+internal const val PAIR_SEPARATOR = "~"
+
 /** The round travels in hidden fields: step, stable count, asked pairs, current top 3. */
 private fun Parameters.round() = RoundState(
     step = this["step"]?.toIntOrNull() ?: 0,
     stableSteps = this["stable"]?.toIntOrNull() ?: 0,
-    asked = this["asked"].orEmpty().split(',').filter { it.contains('-') }
-        .map { pair -> pair.split('-').mapNotNull { it.toIntOrNull()?.let(::BggId) }.toSet() }.toSet(),
+    asked = this["asked"].orEmpty().split(',').filter { it.contains(PAIR_SEPARATOR) }
+        .map { pair -> pair.split(PAIR_SEPARATOR).mapNotNull { it.toIntOrNull()?.let(::BggId) }.toSet() }.toSet(),
     top = this["top"].orEmpty().split(',').mapNotNull { it.toIntOrNull()?.let(::BggId) },
 )

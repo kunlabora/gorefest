@@ -28,6 +28,12 @@ Decisions (2026-10-30): split into four stories; a contrast pair that fails is f
 | U23 | [Don't log a play for a table of one by mistake](requests/u23-solo-play-log.md) | ✅     |            | 2026-11-17 | 2026-11-17 | 2026-11-17 |
 | U24 | [Release notes](requests/u24-release-notes.md)                         | ✅     |            | 2026-11-17 | 2026-11-17 | 2026-11-17 |
 
+## Feedback, 2026-12-09
+
+| #   | Story                                                                    | Status | Depends on | Arrived    | Started    | Done |
+|-----|--------------------------------------------------------------------------|--------|------------|------------|------------|------|
+| U28 | [Add a game that's not on BGG](requests/u28-games-not-on-bgg.md)         | ✅     |            | 2026-12-09 | 2026-12-09 | 2026-12-09 |
+
 ## Mail and notifications, 2026-11-20
 
 | #   | Story                                                                         | Status | Depends on | Arrived    | Started | Done |
