@@ -90,6 +90,11 @@ echo "== Log retention"
 mkdir -p /etc/systemd/journald.conf.d
 printf '[Journal]\nMaxRetentionSec=14d\n' > /etc/systemd/journald.conf.d/retention.conf
 systemctl restart systemd-journald
+# Ubuntu's rsyslog copies the journal into /var/log/syslog (kept for weeks): Caddy's and the app's lines stay out of it.
+if [ -d /etc/rsyslog.d ]; then
+  install -m 644 "$here/rsyslog-gorefest.conf" /etc/rsyslog.d/10-gorefest.conf
+  systemctl restart rsyslog
+fi
 
 echo "== Services"
 install -m 644 "$here/gorefest.service" "$here/gorefest-backup.service" "$here/gorefest-backup.timer" /etc/systemd/system/
