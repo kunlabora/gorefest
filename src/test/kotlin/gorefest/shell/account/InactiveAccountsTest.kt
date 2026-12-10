@@ -39,7 +39,7 @@ class InactiveAccountsTest {
 
     @Test
     @Obligation("PR-13")
-    fun `after 24 months without signing in there is a warning, and 30 days later the account is erased`() = runBlocking {
+    fun `after 24 months without signing in there is a warning, and 30 days later the account is erased`() = runBlocking<Unit> {
         days(24 * 31)
 
         app.inactiveAccounts.sweep() shouldBe (3 - 1 to 0) // the admin is left alone

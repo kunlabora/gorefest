@@ -57,7 +57,7 @@ class AdminNotifierTest {
 
     @Test
     @Obligation("PR-21")
-    fun `the fallback hears about it when the first channel fails`() = runBlocking {
+    fun `the fallback hears about it when the first channel fails`() = runBlocking<Unit> {
         val heard = mutableListOf<String>()
         FallbackNotifier({ _, _ -> error("discord down") }, { subject, _ -> heard += subject }).notify("hello", "text")
 
@@ -66,7 +66,7 @@ class AdminNotifierTest {
 
     @Test
     @Obligation("ACC-22")
-    fun `a notification that fails never stops someone from signing up`() = runBlocking {
+    fun `a notification that fails never stops someone from signing up`() = runBlocking<Unit> {
         val login = Login(TestDatabase.db, test.app.commands, test.mailbox, test.app.config, test.clock, IdGenerator.sequential(), admin = { _, _ -> error("down") })
         val id = PlayerId(Uuid.random())
         TestDatabase.db.transaction { Players().findOrCreate("fresh@example.com", id) }
@@ -78,7 +78,7 @@ class AdminNotifierTest {
 
     @Test
     @Obligation("PR-19")
-    fun `the default is a mail to the admin, without the newcomer's email address`() = runBlocking {
+    fun `the default is a mail to the admin, without the newcomer's email address`() = runBlocking<Unit> {
         val id = PlayerId(Uuid.random())
         test.app.db.transaction { Players().findOrCreate("fresh@example.com", id) }
 

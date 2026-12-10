@@ -145,7 +145,7 @@ class NewcomerRoutesTest {
 
     @Test
     @Obligation("ACC-36")
-    fun `the admin can't reject their own account`() = runBlocking {
+    fun `the admin can't reject their own account`() = runBlocking<Unit> {
         test.webTest(session = tim) { admin -> admin.post("/admin/newcomers/$timId/reject").location shouldBe "/admin/newcomers" }
 
         app.db.transaction { app.login.players.find(timId) }.shouldNotBeNull()
