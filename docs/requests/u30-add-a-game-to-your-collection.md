@@ -42,6 +42,7 @@ goes on that shelf, but never into anyone's collection: the collection is what B
 
 - Should adding from the bring page also put the game in your collection? Recommendation: not now; whoever adds it may
   be bringing a friend's copy. Add it from the collection page if it's yours.
+  **Decided (2026-12-10):** yes, it goes in your collection (SH-50). Remove it there if it was a friend's copy.
 
 ## Criteria
 
@@ -49,6 +50,7 @@ goes on that shelf, but never into anyone's collection: the collection is what B
 - [x] SH-48: it stays through syncs and unlinking until removed; removing takes it out of the collection only; the explain list keeps up without a reload.
 - [x] BGG-37: unlinking forgets the account and its BGG games, not the games not on BGG.
 - [x] BGG-38: the collection page opens unlinked, offering to link under the games not on BGG; the home and bring pages still suggest linking.
+- [x] SH-50: adding from the bring page puts the game in your collection too; a BGG game found by name doesn't go in.
 - [x] SH-49 Erasure: the collection rows go with the account (`collections.player_id` is `on delete cascade`, V3; the data file lists them under `collection`).
 - [x] Microcopy in `docs/design/microcopy.md`; built from existing components.
 

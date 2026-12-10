@@ -11,7 +11,7 @@ import kotlinx.html.*
 /** The form filled in with [this] game, for editing it (U29). */
 fun Game.unlistedGameForm() = UnlistedGameForm(name, "$minPlayers", "$maxPlayers", "$typicalMinutes")
 
-/** The form for a game that isn't on BGG (U28), in place of the search results; adding it also brings it. */
+/** The form for a game that isn't on BGG (U28), in place of the search results; adding it also brings it, and puts it in my collection. */
 fun TagConsumer<*>.unlistedGameForm(gameDay: GameDaySummary, form: UnlistedGameForm) = div("gf-bring__results") {
     id = "search-results"
     announce(if (form.problems.isEmpty()) "Add a game that's not on BGG" else "Check the game's details")
@@ -20,7 +20,7 @@ fun TagConsumer<*>.unlistedGameForm(gameDay: GameDaySummary, form: UnlistedGameF
         hx("target", "#search-results")
         hx("swap", "outerHTML")
         sectionHeading("Add a game that's not on BGG")
-        p("gf-small gf-muted") { +"Everyone can find it in search afterwards and bring their own copy. Players and time help pick it for the right table." }
+        p("gf-small gf-muted") { +"It goes in your collection, and everyone can find it in search afterwards and bring their own copy. Players and time help pick it for the right table." }
         unlistedGameFields(form)
         div("gf-unlisted-form__actions") {
             actionButton("Add and bring it", ButtonStyle.PRIMARY, submit = true, spinner = true)

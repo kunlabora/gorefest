@@ -102,6 +102,30 @@ class UnlistedGameTest {
     }
 
     @Test
+    @Obligation("SH-50")
+    fun `adding a game from the bring page puts it in my collection too`() = test.webTest(session = kim) { client ->
+        val anna = app.unlistedGames.add("Anna's Abbey", 2, 4, 45, anna, test.clock.instant())
+
+        client.add("Kim's Castles")
+        client.add("anna's abbey")
+
+        val castles = app.catalog.search("Kim's Castles").single()
+        app.collectionSync.collection(kimId) shouldBe setOf(castles.id, anna.id)
+        client.get("/collection").page().texts("#collection-added .gf-collection__list h2") shouldContainExactly listOf("Anna's Abbey", "Kim's Castles")
+    }
+
+    @Test
+    @Obligation("SH-50")
+    fun `a name BGG has brings the BGG game without putting it in my collection`() = test.webTest(session = kim) { client ->
+        val azul = gorefest.shell.bgg.DevCatalog.games.first { it.name == "Azul" }
+        app.catalog.put(listOf(azul), test.clock.instant())
+
+        client.add("Azul")
+
+        app.collectionSync.collection(kimId) shouldBe emptySet()
+    }
+
+    @Test
     @Obligation("SH-40")
     fun `the form says what's wrong next to the field and keeps what was typed`() = test.webTest(session = kim) { client ->
         val form = client.add("Kim's Castles", min = "5", max = "3", minutes = "2").fragment()

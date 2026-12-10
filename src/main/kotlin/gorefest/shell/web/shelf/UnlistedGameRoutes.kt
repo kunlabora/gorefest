@@ -43,7 +43,7 @@ fun Route.unlistedGameRoutes(app: App) {
         }
     }
 
-    /** Adds a game that isn't on BGG, for everyone (or finds the one by that name), and brings it to this game day. */
+    /** Adds a game that isn't on BGG, for everyone (or finds the one by that name), puts it in my collection and brings it to this game day. */
     post("/gamedays/{id}/bring/unlisted") {
         authenticated {
             val me = contextOf<CurrentPlayer>()
@@ -53,6 +53,8 @@ fun Route.unlistedGameRoutes(app: App) {
             // No problems means all three are numbers.
             val (min, max, minutes) = typed.numbers().filterNotNull()
             val game = app.unlistedGames.add(typed.name, min, max, minutes, me.id, app.clock.instant())
+            // It's theirs, so it goes in their collection too (SH-50); a BGG game there only ever comes from BGG.
+            if (!game.onBgg) app.collectionSync.add(me.id, game.id)
             val decision = app.commands.handle(BringGameDecider, BringGame(gameDay.id, me.id, game.id, bringing = true))
             if (!isHtmx) return@authenticated redirect("/gamedays/${gameDay.id}/bring")
             call.response.header("HX-Trigger", BRING_LIST_CHANGED)

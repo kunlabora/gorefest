@@ -91,7 +91,7 @@ One line, about 60 characters, naming people where it helps:
 ## Games not on BGG (U28)
 
 - Under any search on the bring page: "Not on BGG, like a friend's own game? **Add it yourself**"
-- Form heading: **Add a game that's not on BGG**. "Everyone can find it in search afterwards and bring their own copy. Players and time help pick it for the right table."
+- Form heading: **Add a game that's not on BGG**. "It goes in your collection, and everyone can find it in search afterwards and bring their own copy. Players and time help pick it for the right table." (Since U30 it goes in your collection.)
 - Fields: **Name** · **Fewest players** · **Most players** · **Minutes for a game** ("Roughly, for a group that knows it."). Buttons: **Add and bring it** · **Never mind**.
 - Errors: "Give the game a name." · "Keep the name to 80 characters." · "Players go from 1 to 20." · "The most players can't be fewer than the fewest." · "A game takes between 5 and 1440 minutes."
 - Done (read out): "Added Kim's Castles, and you're bringing it". Its facts end in "not on BGG"; its name has no BGG link.
