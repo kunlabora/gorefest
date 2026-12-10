@@ -5,6 +5,22 @@ Shown in the app at /release-notes. Newest first. The shape is strict (ReleaseNo
 "## <version> · <yyyy-mm-dd>", then "### New", "### Changed" or "### Fixed", each with "- " lines in players' words.
 -->
 
+## 2.6.0 · 2026-12-10
+
+### New
+
+- Bring a game that's not on BGG, like a friend's own design: add it from the bring page's search with its name, player count and playing time, and everyone can find it.
+- Whoever added a game that's not on BGG can fix its name, player count or time from the bring page.
+
+### Changed
+
+- The data file you can ask for on your account page lists the games you added that aren't on BGG.
+
+### Fixed
+
+- When you host a game day, the invite preview shows the date as you pick it.
+- When you log a play, the summary, the button and the warnings follow what you tick.
+
 ## 2.5.1 · 2026-11-27
 
 ### Changed
