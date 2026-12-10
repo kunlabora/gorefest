@@ -122,6 +122,8 @@ sudo cscli hub update && sudo cscli hub upgrade   # newer scenarios
 ```
 If you lock yourself out of SSH, use the Scaleway console to unban.
 
+**SSH: keys only.** Most of what CrowdSec catches is SSH password guessing, which gets nowhere because Scaleway's Ubuntu image accepts keys only. On another host, check it from your machine: `ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password boardfest` should answer `Permission denied (publickey)` without asking for a password.
+
 ## After a deploy
 
 The units are hardened (`ProtectHome`, `PrivateDevices`, `RestrictAddressFamilies`, `MemoryMax=1G` and more). After the first deploy with new unit files, or after changing them, check:
