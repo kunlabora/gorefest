@@ -92,7 +92,7 @@ fun HTML.editUnlistedGamePage(me: CurrentPlayer, game: Game, form: UnlistedGameF
     }
 
 fun TagConsumer<*>.editUnlistedGameForm(game: Game, form: UnlistedGameForm, returnTo: String) =
-    form(action = "/games/${game.id}/edit", method = FormMethod.post, classes = "gf-card gf-unlisted-form") {
+    form(action = "/games/${game.id}/edit", method = FormMethod.post, classes = "gf-card gf-unlisted-form gf-unlisted-form--page") {
         id = "unlisted-edit-form"
         announce(if (form.problems.isEmpty() && form.nameTakenBy == null) "Edit ${game.name}" else "Check the game's details")
         hx("post", "/games/${game.id}/edit")

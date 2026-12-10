@@ -86,7 +86,7 @@ class EditUnlistedGameTest {
     @Test
     @Obligation("SH-45")
     fun `nobody else sees Edit or can open or post the edit`() = test.webTest(session = annaSession) { client ->
-        client.get(bring).page().select("#wish-${castles.id} .gf-btn").shouldBeEmpty()
+        client.get(bring).page().select("a[href^='/games/${castles.id}/edit']").shouldBeEmpty()
         client.get(edit()).status shouldBe HttpStatusCode.NotFound
         client.save("Anna's Castles").status shouldBe HttpStatusCode.NotFound
         app.catalog[castles.id]!!.name shouldBe "Kim's Castles"

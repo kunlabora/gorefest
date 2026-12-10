@@ -53,3 +53,4 @@ What the app promises the people it holds data about: erasure, their data file, 
 - **PR-27** Search engines are told to stay away: `robots.txt` disallows everything except Slack's link preview, every response says noindex, and every page carries a robots meta tag.
 - **PR-28** No page makes the browser call a third party for fonts.
 - **PR-29** An erased player no longer has a linked BGG account.
+- **PR-30** A person's data file lists the games not on BGG they added.

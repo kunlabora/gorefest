@@ -49,6 +49,8 @@ data class PersonalProfile(
     val signedUp: Instant?,
     val bggUsername: String?,
     val collection: List<String>,
+    /** Games not on BGG this person added, by name (U29: the app keeps who added each one). */
+    val gamesAdded: List<String> = emptyList(),
 )
 
 /** Names for the ids in events, so the file reads in words. */
@@ -73,6 +75,7 @@ object PersonalData {
                 put("bggUsername", profile.bggUsername)
             })
             putJsonArray("collection") { profile.collection.forEach { add(JsonPrimitive(it)) } }
+            putJsonArray("gamesAdded") { profile.gamesAdded.forEach { add(JsonPrimitive(it)) } }
             put("signIns", mine.count { it is LoggedIn })
             put("history", JsonArray(mine.mapNotNull { describe(me, it, lookups) }))
         }

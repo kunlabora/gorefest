@@ -7,6 +7,7 @@ import gorefest.core.gameday.GameDaySummary
 import gorefest.shell.auth.Players
 import gorefest.shell.bgg.Catalog
 import gorefest.shell.bgg.CollectionSync
+import gorefest.shell.bgg.UnlistedGames
 import gorefest.shell.db.Database
 import gorefest.shell.eventstore.EventStore
 import kotlinx.serialization.json.Json
@@ -18,6 +19,7 @@ class PersonalDataExport(
     private val players: Players,
     private val collectionSync: CollectionSync,
     private val catalog: Catalog,
+    private val unlistedGames: UnlistedGames,
     private val gameDays: () -> Map<GameDayId, GameDaySummary>,
     private val datePolls: () -> DatePollBoard,
 ) {
@@ -33,6 +35,7 @@ class PersonalDataExport(
             signedUp = signedUp,
             bggUsername = collectionSync.status(id)?.username,
             collection = collectionSync.collection(id).map { catalog[it]?.name ?: "BGG game $it" }.sorted(),
+            gamesAdded = unlistedGames.addedBy(id).map { it.name }.sorted(),
         )
         val lookups = Lookups(
             game = { catalog[it]?.name ?: "BGG game $it" },

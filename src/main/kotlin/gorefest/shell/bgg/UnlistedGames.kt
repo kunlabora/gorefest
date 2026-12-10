@@ -56,6 +56,14 @@ class UnlistedGames(private val db: Database, private val catalog: Catalog) {
         }
     }
 
+    /** The games not on BGG that [player] added, as they are now (for their data file). */
+    suspend fun addedBy(player: PlayerId): List<Game> = db.transaction {
+        contextOf<Tx>().connection.prepareStatement("select bgg_id from games where added_by = ?").use { st ->
+            st.setObject(1, player.value.toJavaUuid())
+            st.executeQuery().use { rs -> buildList { while (rs.next()) add(BggId(rs.getInt(1))) } }
+        }
+    }.mapNotNull { catalog[it] }
+
     sealed interface Edit {
         data class Edited(val game: Game) : Edit
         /** Not a game [by] added (or no such game): looks the same as no game at all. */
@@ -90,11 +98,12 @@ class UnlistedGames(private val db: Database, private val catalog: Catalog) {
                         st.setInt(3, id.value)
                         st.executeUpdate()
                     }
+                    // Still under the lock, so two saves at once land in memory in the order they reach the table.
+                    catalog.remember(edited)
                     Edit.Edited(edited)
                 }
             }
         }
-        if (edit is Edit.Edited) catalog.remember(edit.game)
         return edit
     }
 

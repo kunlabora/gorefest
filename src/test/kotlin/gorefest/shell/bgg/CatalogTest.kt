@@ -154,4 +154,32 @@ class CatalogTest {
         UnlistedGames(TestDatabase.db, catalog).edit(castles.id, kim, "Kim's Keeps", 2, 4, 45, Instant.EPOCH) shouldBe UnlistedGames.Edit.NotYours
         Catalog(TestDatabase.db).also { it.load() }[castles.id] shouldBe castles
     }
+
+    @Test
+    @Obligation("SH-45")
+    suspend fun `a game added before adders were kept can't be edited`() {
+        val catalog = Catalog(TestDatabase.db)
+        val old = UnlistedGame.game(gorefest.core.BggId(-7), "Old Castles", 2, 4, 45)
+        TestDatabase.db.transaction {
+            contextOf<Tx>().connection.prepareStatement("insert into games (bgg_id, data, fetched_at) values (-7, ?::jsonb, now())").use {
+                it.setString(1, kotlinx.serialization.json.Json.encodeToString(gorefest.core.game.Game.serializer(), old)); it.executeUpdate()
+            }
+        }
+        catalog.load()
+
+        UnlistedGames(TestDatabase.db, catalog).addedBy(old.id) shouldBe null
+        UnlistedGames(TestDatabase.db, catalog).edit(old.id, kim, "New Castles", 2, 4, 45, Instant.EPOCH) shouldBe UnlistedGames.Edit.NotYours
+        catalog[old.id] shouldBe old
+    }
+
+    @Test
+    @Obligation("PR-30")
+    suspend fun `the games a player added are theirs to list`() {
+        val catalog = Catalog(TestDatabase.db)
+        val unlisted = UnlistedGames(TestDatabase.db, catalog)
+        val castles = unlisted.add("Kim's Castles", 2, 4, 45, kim, Instant.EPOCH)
+        unlisted.add("Moat", 1, 2, 20, player("anna"), Instant.EPOCH)
+
+        unlisted.addedBy(kim) shouldBe listOf(castles)
+    }
 }

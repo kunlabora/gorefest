@@ -64,6 +64,13 @@ class PersonalDataTest {
     }
 
     @Test
+    @Obligation("PR-30")
+    fun `it lists the games not on BGG they added`() {
+        PersonalData.of(kim, profile.copy(gamesAdded = listOf("Kim's Castles")), events, lookups)["gamesAdded"]!!.jsonArray
+            .map { it.jsonPrimitive.content } shouldBe listOf("Kim's Castles")
+    }
+
+    @Test
     @Obligation("PR-12")
     fun `it never holds another person's id or things only they chose to share`() {
         val text = file.toString()
