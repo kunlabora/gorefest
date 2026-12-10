@@ -154,6 +154,10 @@ From then on, every push to `main` builds, tests and deploys; a release that doe
    ```bash
    ssh root@IP 'test -f /var/run/reboot-required && reboot || echo "no reboot needed"'
    ```
+   No reboot but Java (`temurin-25-jre`) was updated? The app keeps running on the old JVM until it restarts, so restart it:
+   ```bash
+   ssh root@IP 'systemctl restart gorefest && java -version'
+   ```
 5. Check it:
    ```bash
    ssh root@IP 'systemctl is-active gorefest postgresql caddy crowdsec crowdsec-firewall-bouncer'
