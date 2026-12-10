@@ -61,13 +61,13 @@ fun HTML.privacyPage(view: PrivacyView) = page("Privacy", appBar = { wordmark() 
 
         privacySection("ask", "What you can ask for") {
             p { +"On your account page you can ask me to send you everything Boardfest holds about you, or to delete your account. I do it by hand and send the file to your own address, so allow a few days. The file names the games and game days, never other people." }
-            p { +"You can change your email address yourself (a code goes to the new address first), and unlink your BGG account, which removes your collection." }
+            p { +"You can change your email address yourself (a code goes to the new address first), and unlink your BGG account, which removes the games it brought into your collection. Games you added yourself because they aren't on BGG stay in your collection until you remove them." }
         }
 
         privacySection("keep", "What it keeps") {
             ul {
                 li { +"Your email address and the name you picked. The email is only used to sign you in and to send you the mails you'd expect (login codes, a recap after a game day)." }
-                li { +"The BGG username you link, and your collection, which is read from BoardGameGeek. Nothing about you is sent to BGG except that username in the request. Nobody checks that the account is yours, so link your own; people who share a collection at home can both link the same one." }
+                li { +"The BGG username you link, and your collection, which is read from BoardGameGeek, plus any games not on BGG you added to it yourself. Nothing about you is sent to BGG except that username in the request. Nobody checks that the account is yours, so link your own; people who share a collection at home can both link the same one." }
                 li { +"Your taste: which game you'd rather play when asked, games you haven't played, the games you've hearted, and the games you said you can explain." }
                 li { +"Which game days you joined, the games you brought or asked someone to bring, what you played and with whom, your answers in date polls (which dates suit you, which games you'd play, which you'd bring), and the game nights a poll turned into." }
                 li { +"The title, date and place of game days, date polls and game nights. The place is shown only to people who have joined, never on the invite page or in its preview." }

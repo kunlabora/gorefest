@@ -60,6 +60,7 @@ class PrivacyNoticeTest {
         val page = client.get("/privacy").page()
         page.one("#ask").text() shouldContain "change your email address yourself"
         page.one("#ask").text() shouldContain "unlink your BGG account"
+        page.one("#ask").text() shouldContain "Games you added yourself because they aren't on BGG stay in your collection"
         page.one("#keep").text() shouldContain "Nobody checks that the account is yours"
         page.one("#keep").text() shouldContain "Everyone on Boardfest can find it"
         page.one("#long").text() shouldContain "Games you added because they aren't on BGG stay for everyone"
