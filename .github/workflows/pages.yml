@@ -30,6 +30,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+          check-latest: true   # the runner's cached 25 may predate a security fix (Java4Shell, 25.0.5.1)
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew buildSite
       - uses: actions/configure-pages@v5
