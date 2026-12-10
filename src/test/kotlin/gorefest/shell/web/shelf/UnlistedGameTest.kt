@@ -95,7 +95,7 @@ class UnlistedGameTest {
     @Test
     @Obligation("SH-39")
     fun `adding a name that's already there brings that game`() = test.webTest(session = kim) { client ->
-        val first = app.catalog.addUnlisted("Kim's Castles", 2, 4, 45, test.clock.instant())
+        val first = app.unlistedGames.add("Kim's Castles", 2, 4, 45, anna, test.clock.instant())
 
         client.add("  kim's  castles ", max = "6").fragment()
 
@@ -131,7 +131,7 @@ class UnlistedGameTest {
     }
 
     @Test
-    @Obligation("SH-41")
+    @Obligation("SH-44")
     fun `a game not on BGG has no BGG link and says so`() = test.webTest(session = kim) { client ->
         client.add("Kim's Castles")
 

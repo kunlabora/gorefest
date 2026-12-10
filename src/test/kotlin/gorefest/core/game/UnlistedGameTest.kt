@@ -43,7 +43,7 @@ class UnlistedGameTest {
     }
 
     @Test
-    @Obligation("SH-41")
+    @Obligation("SH-44")
     fun `the game plays at every count in its range, for its minutes, and is not on BGG`() {
         val game = UnlistedGame.game(BggId(-1), " Kim's  Castles", 2, 4, 45)
 

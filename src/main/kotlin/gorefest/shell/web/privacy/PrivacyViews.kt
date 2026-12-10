@@ -71,7 +71,7 @@ fun HTML.privacyPage(view: PrivacyView) = page("Privacy", appBar = { wordmark() 
                 li { +"Your taste: which game you'd rather play when asked, games you haven't played, the games you've hearted, and the games you said you can explain." }
                 li { +"Which game days you joined, the games you brought or asked someone to bring, what you played and with whom, your answers in date polls (which dates suit you, which games you'd play, which you'd bring), and the game nights a poll turned into." }
                 li { +"The title, date and place of game days, date polls and game nights. The place is shown only to people who have joined, never on the invite page or in its preview." }
-                li { +"A game you add because it isn't on BGG: its name, players and minutes. Everyone on Boardfest can find it, on any game day, and it stays when your account is deleted, so don't put a person's name in it. Who added it isn't kept with it." }
+                li { +"A game you add because it isn't on BGG: its name, players and minutes. Everyone on Boardfest can find it, on any game day, and it stays when your account is deleted, so don't put a person's name in it. Only you can edit it; once your account is deleted, nobody can." }
             }
         }
 

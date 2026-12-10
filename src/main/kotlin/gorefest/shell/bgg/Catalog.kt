@@ -3,7 +3,6 @@ package gorefest.shell.bgg
 import gorefest.core.BggId
 import gorefest.core.PlayerId
 import gorefest.core.game.Game
-import gorefest.core.game.UnlistedGame
 import gorefest.shell.db.Database
 import gorefest.shell.db.Tx
 import kotlinx.serialization.json.Json
@@ -14,7 +13,7 @@ import kotlin.uuid.toJavaUuid
 
 /**
  * Game metadata from BGG, fetched once per game for everyone. Kept in memory (it's small) and
- * in the `games` table so a restart doesn't refetch. Games that aren't on BGG ([UnlistedGame], U28) sit
+ * in the `games` table so a restart doesn't refetch. Games that aren't on BGG ([UnlistedGames], U28) sit
  * beside them with ids below zero; nothing from BGG ever replaces them.
  */
 class Catalog(private val db: Database) {
@@ -41,36 +40,9 @@ class Catalog(private val db: Database) {
     /** Overwrites the games we already hold with [source]'s version, for a fake BGG whose data changes between runs. */
     suspend fun refreshCached(source: Collection<Game>, at: Instant) = put(source.filter { games.containsKey(it.id) }, at)
 
-    /**
-     * Adds a game that isn't on BGG, for everyone, and gives it back; when a game by that name (ignoring case and spacing) is
-     * already there, added or known from BGG, gives that one back unchanged instead. The values must have no [UnlistedGame.problems].
-     * Nobody is recorded as having added it.
-     */
-    suspend fun addUnlisted(name: String, minPlayers: Int, maxPlayers: Int, minutes: Int, at: Instant): Game {
-        val game = db.transaction {
-            val connection = contextOf<Tx>().connection
-            // One at a time, so two people adding the same game at once get the same one.
-            connection.prepareStatement("select pg_advisory_xact_lock(hashtext('unlisted_games'))").use { it.execute() }
-            val existing = connection.prepareStatement("select data from games").use { st ->
-                st.executeQuery().use { rs ->
-                    generateSequence { if (rs.next()) json.decodeFromString(Game.serializer(), rs.getString(1)) else null }
-                        .firstOrNull { UnlistedGame.sameName(it.name, name) }
-                }
-            }
-            existing ?: run {
-                val id = connection.prepareStatement("select -nextval('unlisted_game_ids')").use { st -> st.executeQuery().use { it.next(); it.getInt(1) } }
-                val created = UnlistedGame.game(BggId(id), name, minPlayers, maxPlayers, minutes)
-                connection.prepareStatement("insert into games (bgg_id, data, fetched_at) values (?, ?::jsonb, ?)").use { st ->
-                    st.setInt(1, id)
-                    st.setString(2, json.encodeToString(Game.serializer(), created))
-                    st.setTimestamp(3, Timestamp.from(at))
-                    st.executeUpdate()
-                }
-                created
-            }
-        }
+    /** Holds [game] as it is now in the `games` table, for [UnlistedGames], which writes the games players add. */
+    internal fun remember(game: Game) {
         games[game.id] = game
-        return game
     }
 
     suspend fun put(fetched: Collection<Game>, at: Instant) {

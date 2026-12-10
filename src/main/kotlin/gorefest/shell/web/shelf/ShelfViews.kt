@@ -18,7 +18,11 @@ data class BringRow(val game: Game, val bringing: Boolean, val owned: Boolean = 
 
 /** A game on the shelf as it appears under "Really want to play something?": do I want it, and how many people do. */
 /** [canExplain]: I said I can explain it; [explainers]: who on the game day can (me as "You"), U22. */
-data class WishRow(val game: Game, val wants: Boolean, val wishers: Int, val canExplain: Boolean = false, val explainers: List<String> = emptyList())
+/** [editable]: a game not on BGG that I added (U29). */
+data class WishRow(
+    val game: Game, val wants: Boolean, val wishers: Int, val canExplain: Boolean = false, val explainers: List<String> = emptyList(),
+    val editable: Boolean = false,
+)
 
 /** Who brings how many games to the shelf. */
 data class ShelfOwner(val id: PlayerId, val name: String, val count: Int)
@@ -170,70 +174,9 @@ fun TagConsumer<*>.searchResults(
 /** What someone typed into the form for a game that isn't on BGG, and what's wrong with it. */
 data class UnlistedGameForm(
     val name: String = "", val minPlayers: String = "", val maxPlayers: String = "", val minutes: String = "", val problems: Set<Problem> = emptySet(),
+    /** Editing (U29): the name of another game that already has the typed name. */
+    val nameTakenBy: String? = null,
 )
-
-/** The form for a game that isn't on BGG (U28), in place of the search results; adding it also brings it. */
-fun TagConsumer<*>.unlistedGameForm(gameDay: GameDaySummary, form: UnlistedGameForm) = div("gf-bring__results") {
-    id = "search-results"
-    announce(if (form.problems.isEmpty()) "Add a game that's not on BGG" else "Check the game's details")
-    form(action = "/gamedays/${gameDay.id}/bring/unlisted", method = FormMethod.post, classes = "gf-card gf-unlisted-form") {
-        hx("post", "/gamedays/${gameDay.id}/bring/unlisted")
-        hx("target", "#search-results")
-        hx("swap", "outerHTML")
-        sectionHeading("Add a game that's not on BGG")
-        p("gf-small gf-muted") { +"Everyone can find it in search afterwards and bring their own copy. Players and time help pick it for the right table." }
-        field("unlisted-name", "Name", error = form.problems.firstOrNull { it == Problem.NAME_MISSING || it == Problem.NAME_TOO_LONG }?.text()) {
-            fieldInput("name") { required = true; maxLength = UnlistedGame.MAX_NAME_LENGTH.toString(); value = form.name }
-        }
-        val minBad = form.minPlayers.toIntOrNull()?.let { it in 1..UnlistedGame.MAX_PLAYERS } != true
-        val playersError = form.problems.firstOrNull { it == Problem.PLAYERS_OUT_OF_RANGE || it == Problem.PLAYERS_THE_WRONG_WAY_ROUND }?.text()
-        div("gf-newform__two") {
-            field("unlisted-min-players", "Fewest players", error = playersError?.takeIf { minBad }) {
-                wholeNumberInput("minPlayers", form.minPlayers, 1, UnlistedGame.MAX_PLAYERS)
-            }
-            field("unlisted-max-players", "Most players", error = playersError?.takeIf { !minBad }) {
-                wholeNumberInput("maxPlayers", form.maxPlayers, 1, UnlistedGame.MAX_PLAYERS)
-            }
-        }
-        field("unlisted-minutes", "Minutes for a game", hint = "Roughly, for a group that knows it.", error = form.problems.firstOrNull { it == Problem.MINUTES_OUT_OF_RANGE }?.text()) {
-            wholeNumberInput("minutes", form.minutes, UnlistedGame.MIN_MINUTES, UnlistedGame.MAX_MINUTES)
-        }
-        div("gf-unlisted-form__actions") {
-            actionButton("Add and bring it", ButtonStyle.PRIMARY, submit = true, spinner = true)
-            textButton("Never mind") {
-                hx("get", "/gamedays/${gameDay.id}/bring/search")
-                hx("target", "#search-results")
-                hx("swap", "outerHTML")
-            }
-        }
-    }
-}
-
-fun Problem.text(): String = when (this) {
-    Problem.NAME_MISSING -> "Give the game a name."
-    Problem.NAME_TOO_LONG -> "Keep the name to ${UnlistedGame.MAX_NAME_LENGTH} characters."
-    Problem.PLAYERS_OUT_OF_RANGE -> "Players go from 1 to ${UnlistedGame.MAX_PLAYERS}."
-    Problem.PLAYERS_THE_WRONG_WAY_ROUND -> "The most players can't be fewer than the fewest."
-    Problem.MINUTES_OUT_OF_RANGE -> "A game takes between ${UnlistedGame.MIN_MINUTES} and ${UnlistedGame.MAX_MINUTES} minutes."
-}
-
-/** One game as a tile with its tick. Search results use [prefix] "search" so they don't share ids with the same game in the list. */
-fun TagConsumer<*>.bringItem(gameDay: GameDaySummary, row: BringRow, readOnly: Boolean, error: String? = null, prefix: String = "bring") = li {
-    val rowId = "$prefix-${row.game.id}"
-    id = rowId
-    announce(if (row.bringing) "Bringing ${row.game.name}" else "Not bringing ${row.game.name}")
-    switchTile("bringing", "Bringing ${row.game.name}", checked = row.bringing, classes = "gf-tile gf-bringtile", id = "$rowId-switch", disabled = readOnly, configure = {
-        hx("post", "/gamedays/${gameDay.id}/shelf/${row.game.id}")
-        hx("trigger", "change")
-        hx("target", "#$rowId")
-        hx("swap", "outerHTML")
-        hx("vals", """{"row": "$prefix"}""")
-    }) {
-        art(row.game)
-        span("gf-tile__name") { bggNameLink(row.game) }
-    }
-    if (error != null) fieldError(error)
-}
 
 /** Every game on the shelf with a heart: any player can say which ones they really want to play. */
 fun TagConsumer<*>.wishList(gameDay: GameDaySummary, rows: List<WishRow>) = ul("gf-list") {
@@ -266,6 +209,12 @@ fun TagConsumer<*>.wishItem(gameDay: GameDaySummary, row: WishRow, error: String
     div("gf-wish") {
         explainToggle(row.game, row.canExplain, "/gamedays/${gameDay.id}/shelf/${row.game.id}/explain", rowId)
         if (row.explainers.isNotEmpty()) span("gf-small gf-muted") { +canExplainText(row.explainers) }
+    }
+    if (row.editable) div("gf-wish") {
+        linkButton(
+            "/games/${row.game.id}/edit?returnTo=${"/gamedays/${gameDay.id}/bring".urlEncoded()}", "Edit game", ButtonStyle.GHOST, ButtonSize.SMALL,
+            says = "Edit ${row.game.name}",
+        )
     }
     if (error != null) fieldError(error)
 }

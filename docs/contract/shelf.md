@@ -56,7 +56,10 @@ What people bring to a game day, the games they really want to play, and asking 
 - **SH-38** After searching on the bring page of a game day still to be played, a member can add a game that isn't on BGG (a name, the fewest and most players, and minutes for a game); it goes on the shelf as theirs at once, and from then on everyone finds it in search, on any game day.
 - **SH-39** Adding a game whose name is already taken by an added game (ignoring case and spacing) uses that game rather than making a second, even when two people add it at the same moment.
 - **SH-40** The form refuses a blank or over-long name, players outside 1–20 or the most below the fewest, and minutes outside 5–1440, saying why next to the field and keeping what was typed.
-- **SH-41** A game that isn't on BGG shows its name without a BGG link and says "not on BGG" in its facts; data from BGG never replaces it, and nobody is recorded as having added it.
+- ~~**SH-41**~~ A game that isn't on BGG shows its name without a BGG link and says "not on BGG" in its facts; data from BGG never replaces it, and nobody is recorded as having added it, dropped 2026-12-10: the adder is now kept so they can edit it (SH-44, U29).
+- **SH-44** A game that isn't on BGG shows its name without a BGG link and says "not on BGG" in its facts; data from BGG never replaces it.
+- **SH-45** Whoever added a game that isn't on BGG can edit its name, players and minutes, from the bring page of any game day it is on; the change shows everywhere and the game keeps its place on shelves, its hearts and its history. Nobody else can open or post the edit (it isn't there for them), and a game whose adder's account was deleted, or that was added before adders were kept, can't be edited by anyone.
+- **SH-46** Editing refuses the same values as adding, and a name another game already has (ignoring case and spacing), saying why next to the field and keeping what was typed.
 - **SH-43** Adding a game by the name of a game we know from BGG (ignoring case and spacing) brings that BGG game instead, and adding isn't offered while BGG isn't answering.
 - **SH-42** Only members can add a game from a game day's bring page, and not once the game day has ended or was cancelled.
 

@@ -168,7 +168,10 @@ private suspend fun wishRow(app: App, gameDay: GameDaySummary, game: Game, me: C
     val others = explainers.filter { it != me.id }
     val names = login.names(others)
     val said = (if (me.id in explainers) listOf("You") else emptyList()) + others.map { names[it] ?: SOMEONE }
-    return WishRow(game, wants = me.id in eager, wishers = eager.size, canExplain = app.explainers.canExplain(me.id, game.id), explainers = said)
+    return WishRow(
+        game, wants = me.id in eager, wishers = eager.size, canExplain = app.explainers.canExplain(me.id, game.id), explainers = said,
+        editable = !game.onBgg && app.unlistedGames.addedBy(game.id) == me.id,
+    )
 }
 
 private fun RoutingContext.shelfTarget(app: App, me: CurrentPlayer): Pair<GameDaySummary, Game>? {

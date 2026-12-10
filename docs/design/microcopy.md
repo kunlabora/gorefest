@@ -96,6 +96,12 @@ One line, about 60 characters, naming people where it helps:
 - Errors: "Give the game a name." · "Keep the name to 80 characters." · "Players go from 1 to 20." · "The most players can't be fewer than the fewest." · "A game takes between 5 and 1440 minutes."
 - Done (read out): "Added Kim's Castles, and you're bringing it". Its facts end in "not on BGG"; its name has no BGG link.
 
+## Editing a game not on BGG (U29)
+
+- On the bring page's shelf list, for a game you added: **Edit game** (read out "Edit Kim's Castles").
+- Page: **Edit Kim's Castles**. "You added this game, so you can fix it. It changes for everyone, on every game day it's on." Same fields as adding; buttons **Save** · **Never mind**.
+- Name already used by another game: "There's already a game called “Moat”."
+
 ## Release notes (U24)
 
 - Footer: **Boardfest v2.4.1** links to the page.

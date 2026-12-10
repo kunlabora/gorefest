@@ -39,6 +39,7 @@ import gorefest.shell.bgg.BggApi
 import gorefest.shell.bgg.BggGateway
 import gorefest.shell.bgg.BggUsernameKey
 import gorefest.shell.bgg.Catalog
+import gorefest.shell.bgg.UnlistedGames
 import gorefest.shell.bgg.CollectionSync
 import gorefest.shell.bgg.GameSearch
 import gorefest.shell.db.Database
@@ -121,6 +122,7 @@ class App(
     val bgg = BggGateway(bggApi, bggInterval)
     val bggUsernameKey = BggUsernameKey(config.secretKey)
     val catalog = Catalog(db)
+    val unlistedGames = UnlistedGames(db, catalog)
     val collectionSync = CollectionSync(db, bgg, catalog, clock, scope, bggRetry)
     val gameSearch = GameSearch(catalog, bgg, clock)
     val personalData = PersonalDataExport(db, store, login.players, collectionSync, catalog, gameDays = { gameDaysById }, datePolls = { datePolls })

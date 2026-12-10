@@ -33,6 +33,7 @@ Decisions (2026-10-30): split into four stories; a contrast pair that fails is f
 | #   | Story                                                                    | Status | Depends on | Arrived    | Started    | Done |
 |-----|--------------------------------------------------------------------------|--------|------------|------------|------------|------|
 | U28 | [Add a game that's not on BGG](requests/u28-games-not-on-bgg.md)         | ✅     |            | 2026-12-09 | 2026-12-09 | 2026-12-09 |
+| U29 | [Edit a game you added](requests/u29-edit-a-game-you-added.md)           | ✅     | U28        | 2026-12-10 | 2026-12-10 | 2026-12-10 |
 
 ## Mail and notifications, 2026-11-20
 

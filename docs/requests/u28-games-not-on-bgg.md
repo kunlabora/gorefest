@@ -44,7 +44,7 @@ bring page only finds games by searching our cache and BGG. A game BGG doesn't h
 - [x] SH-38: after a search, a member can add a game not on BGG; it's brought at once, and everyone finds it after.
 - [x] SH-39: the same name (case and spacing aside) is the same game, also when added at the same moment.
 - [x] SH-40: wrong values are refused next to the field, keeping what was typed.
-- [x] SH-41: no BGG link, "not on BGG" in the facts, BGG data never replaces it, no adder recorded.
+- [x] ~~SH-41~~ SH-44: no BGG link, "not on BGG" in the facts, BGG data never replaces it (the adder is kept since U29).
 - [x] SH-43: a name BGG has (in our cache) brings the BGG game; no offer while BGG isn't answering (from review).
 - [x] SH-42: members only, not on an ended or cancelled game day.
 - [x] No new events; `CLAUDE.md` updated.
