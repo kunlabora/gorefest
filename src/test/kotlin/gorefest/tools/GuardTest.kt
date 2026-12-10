@@ -36,8 +36,18 @@ class GuardTest {
     @Test
     fun `asks before rewriting the detekt baseline or moving a migration`() {
         call("Bash", "command" to "./gradlew detektBaseline").shouldNotBeNull()
-        call("Bash", "command" to "rm src/main/resources/db/migration/V3__x.sql").shouldNotBeNull()
+        file("src/main/resources/db/migration/V3__x.sql", "create table x();")
+        call("Bash", "command" to "rm src/main/resources/db/migration/V3__x.sql").shouldNotBeNull() shouldContain "V3__x.sql"
+        call("Bash", "command" to "sed -i 's/x/y/' $root/src/main/resources/db/migration/V3__x.sql").shouldNotBeNull()
         call("Bash", "command" to "cat src/main/resources/db/migration/V3__x.sql").shouldBeNull()
+    }
+
+    @Test
+    fun `doesn't ask before a shell command writes a new migration`() {
+        file("src/main/resources/db/migration/V3__x.sql", "create table x();")
+        call("Bash", "command" to "cat > src/main/resources/db/migration/V4__y.sql <<'EOF'\ncreate table y();\nEOF").shouldBeNull()
+        call("Bash", "command" to "cat > $root/src/main/resources/db/migration/V4__y.sql <<'EOF'\nselect 1;\nEOF").shouldBeNull()
+        call("Bash", "command" to "rm src/main/resources/db/migration/V4__y.sql").shouldBeNull()
     }
 
     @Test

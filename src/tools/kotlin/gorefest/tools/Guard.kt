@@ -44,7 +44,7 @@ object Guard {
         val input = event["tool_input"] as? JsonObject ?: JsonObject(emptyMap())
         fun field(name: String) = input[name]?.jsonPrimitive?.contentOrNull
         return when (val tool = event["tool_name"]?.jsonPrimitive?.contentOrNull) {
-            "Bash" -> checkBash(field("command").orEmpty())
+            "Bash" -> checkBash(field("command").orEmpty(), root)
             "Edit", "Write" -> {
                 val path = root.relativize(root.resolve(field("file_path").orEmpty()).normalize()).toString()
                 val before = root.resolve(path).takeIf { it.isRegularFile() }?.readText()
@@ -62,23 +62,31 @@ object Guard {
     }
 
     private val PUSH = Regex("""\bgit\b[^;&|]*\bpush\b""")
-    private val MIGRATION_IN_COMMAND = Regex("""db/migration/V\d+""")
+    /** A migration file named in a command, with any folders before it. */
+    private val MIGRATION_IN_COMMAND = Regex("""[\w./-]*db/migration/V\d+__[\w.-]*\.sql""")
     private val CHANGES_FILES = Regex("""\bsed\s+-i|>\s*\S*db/migration|\bmv\b|\brm\b""")
     private val MIGRATION = Regex("""src/main/resources/db/migration/V\d+__.*\.sql""")
     private val SERIAL_NAME = Regex("""@SerialName\("([^"]+)"\)""")
     private val CONTRACT = Regex("""docs/contract/[^/]+\.md""")
     private val OBLIGATION = Regex("""\*\*([A-Z]+-\d+)\*\*""")
 
-    private fun checkBash(command: String): String? = when {
+    private fun checkBash(command: String, root: Path): String? = when {
         PUSH.containsMatchIn(command) ->
             "This pushes, and pushing main deploys to production. Only the release skill pushes, when you asked for a release."
         "detektBaseline" in command ->
             "This rewrites the detekt baseline, which would hide new findings. New code should meet the rules instead."
-        MIGRATION_IN_COMMAND.containsMatchIn(command) && CHANGES_FILES.containsMatchIn(command) ->
-            "This changes or removes an existing Flyway migration, which has already run in production. " +
-                "Add a new V<n> migration instead."
+        // Only a migration that is already there: writing a new V<n> file is how a schema change is meant to go.
+        CHANGES_FILES.containsMatchIn(command) && existingMigrations(command, root).isNotEmpty() ->
+            "This changes or removes the existing Flyway migration(s) ${existingMigrations(command, root).joinToString(", ")}, " +
+                "which have already run in production. Add a new V<n> migration instead."
         else -> null
     }
+
+    /** The migration files [command] names that exist, as named; a path counts from [root] and from its own start. */
+    private fun existingMigrations(command: String, root: Path): List<String> =
+        MIGRATION_IN_COMMAND.findAll(command).map { it.value }.distinct()
+            .filter { named -> root.resolve(named.substringAfter("db/migration/").let { "src/main/resources/db/migration/$it" }).isRegularFile() }
+            .toList()
 
     private fun checkFile(path: String, before: String?, after: String?): String? {
         return when {
