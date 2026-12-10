@@ -5,6 +5,19 @@ Shown in the app at /release-notes. Newest first. The shape is strict (ReleaseNo
 "## <version> · <yyyy-mm-dd>", then "### New", "### Changed" or "### Fixed", each with "- " lines in players' words.
 -->
 
+## 2.7.0 · 2026-12-10
+
+### New
+
+- Add a game that's not on BGG straight from your collection page: it goes in your collection and stays there, also when you sync with BGG.
+- A game in your collection that's not on BGG works like any game you own: tick it to bring, people can ask you for it, mark that you can explain it, or propose it on a date poll. Remove it when it's no longer yours.
+
+### Changed
+
+- A game you add from a bring page because it's not on BGG goes in your collection too.
+- The collection page opens without a BGG account, for the games you added yourself.
+- Unlinking your BGG account keeps the games you added yourself.
+
 ## 2.6.0 · 2026-12-10
 
 ### New
