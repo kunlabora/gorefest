@@ -17,13 +17,13 @@ Use region **Paris (fr-par)** for everything: Transactional Email only exists th
   ```bash
   ssh-keygen -t ed25519 -f ~/.ssh/gorefest_deploy -N "" -C gorefest-deploy
   ```
-  Handy: an `~/.ssh/config` entry (`Host gorefest`, `HostName IP`, `User root`, `IdentityFile ~/.ssh/gorefest_deploy`) lets you write `ssh gorefest` and `deploy@gorefest` instead of the IP below.
+  Handy: an `~/.ssh/config` entry (`Host boardfest`, `HostName IP`, `User root`, `IdentityFile ~/.ssh/gorefest_deploy`) lets you write `ssh boardfest` and `deploy@boardfest` instead of the IP below. `deploy/traffic-report.sh` expects that alias.
 
 ## 3. Instance
 
 Compute → Instances → Create:
 - Zone: `fr-par-1` (or 2)
-- Type: **DEV1-S** (2 vCPU, 2 GB)
+- Type: **STARDUST1-S** (1 vCPU, 1 GB), what boardfest.be runs on. `provision.sh` adds a swap file so the JVM, Postgres and apt fit. **DEV1-S** (2 vCPU, 2 GB) gives more headroom.
 - Image: **Ubuntu 26.04 (Resolute Raccoon)**
 - Storage: the default local volume is plenty
 - Flexible IPv4: yes
@@ -127,3 +127,40 @@ Push the repository to GitHub and add these repository secrets:
 - `DEPLOY_KNOWN_HOSTS`: the output of `ssh-keyscan -t ed25519 IP`
 
 From then on, every push to `main` builds, tests and deploys; a release that doesn't come up healthy is rolled back.
+
+## 12. Keeping the server up to date
+
+**What happens on its own.** `unattended-upgrades` (set up by `provision.sh`) installs updates from Ubuntu's own archive every morning around 06:00 UTC: the release itself and its `-security` pocket, which includes kernel, libc and sudo updates. The log is in `/var/log/unattended-upgrades/unattended-upgrades.log`.
+
+**What doesn't.**
+- **Packages from the other repositories:** Temurin (Adoptium), PostgreSQL (pgdg), Caddy, CrowdSec and Scaleway's own. Automatic updates leave them out, so they wait for you.
+- **Rebooting:** there is no automatic reboot. A new kernel or libc is installed but only takes effect after a reboot, and `/var/run/reboot-required` says when one is due.
+
+**Now and then** (say monthly, or when a Caddy, PostgreSQL or Java fix is announced):
+
+1. See what's waiting and whether a reboot is due:
+   ```bash
+   ssh root@IP 'apt-get update -q && apt list --upgradable; cat /var/run/reboot-required 2>/dev/null || echo "no reboot needed"'
+   ```
+2. Take a backup first, because a PostgreSQL update restarts the database:
+   ```bash
+   ssh root@IP 'systemctl start gorefest-backup && journalctl -u gorefest-backup -n 5 --no-pager'
+   ```
+3. Upgrade. If apt asks about a changed config file (Caddy, CrowdSec, PostgreSQL), keep the local version, which is the one `provision.sh` wrote:
+   ```bash
+   ssh -t root@IP 'apt-get full-upgrade && apt-get autoremove --purge'
+   ```
+4. Reboot if it's due. Every service comes back on its own; the site is down for about a minute.
+   ```bash
+   ssh root@IP 'test -f /var/run/reboot-required && reboot || echo "no reboot needed"'
+   ```
+5. Check it:
+   ```bash
+   ssh root@IP 'systemctl is-active gorefest postgresql caddy crowdsec crowdsec-firewall-bouncer'
+   ```
+   ```bash
+   curl -s https://boardfest.be/health
+   ```
+   If the app lost its database after a PostgreSQL restart, `systemctl restart gorefest`. If SSH stops letting you in (a CrowdSec ban, the firewall), use the instance's console in the Scaleway web UI.
+
+**Ubuntu releases.** The server runs an LTS release (26.04). Moving to the next LTS (`do-release-upgrade`) is a bigger step: take a backup, check that every repository above has packages for the new release, and keep PostgreSQL on the same major version as dev and the tests. Rebuilding on a fresh instance with `provision.sh` and restoring the backup (`deploy/README.md`) is the cleaner way.
