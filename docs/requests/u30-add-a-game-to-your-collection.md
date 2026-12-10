@@ -1,6 +1,6 @@
 # U30 Add a game that's not on BGG to your collection
 
-Source: Tim, 2026-12-10: "The 'add' is seriously hidden. Can we also add this button to the collections page please?" Status: 🚧 building
+Source: Tim, 2026-12-10: "The 'add' is seriously hidden. Can we also add this button to the collections page please?" Status: ✅ built
 
 **Idea:** a game that isn't on BGG (U28), like a friend's own design, can be added from the collection page, where people
 look for "my games", and it stays in your collection like any game you own.
@@ -45,9 +45,20 @@ goes on that shelf, but never into anyone's collection: the collection is what B
 
 ## Criteria
 
-- [ ] SH-47: add from the collection page, linked or not; it's in the collection and used like any owned game; a BGG name refused.
-- [ ] SH-48: it stays through syncs and unlinking until removed; removing takes it out of the collection only.
-- [ ] BGG-37: unlinking forgets the account and its BGG games, not the games not on BGG.
-- [ ] BGG-38: the collection page opens unlinked, offering to link; the home and bring pages still suggest linking.
-- [ ] Erasure: the collection rows go with the account.
-- [ ] Microcopy in `docs/design/microcopy.md`; built from existing components.
+- [x] SH-47: add from the collection page, linked or not; it's in the collection and used like any owned game; a BGG name refused (BGG is asked), nothing added while BGG isn't answering.
+- [x] SH-48: it stays through syncs and unlinking until removed; removing takes it out of the collection only; the explain list keeps up without a reload.
+- [x] BGG-37: unlinking forgets the account and its BGG games, not the games not on BGG.
+- [x] BGG-38: the collection page opens unlinked, offering to link under the games not on BGG; the home and bring pages still suggest linking.
+- [x] SH-49 Erasure: the collection rows go with the account (`collections.player_id` is `on delete cascade`, V3; the data file lists them under `collection`).
+- [x] Microcopy in `docs/design/microcopy.md`; built from existing components.
+
+Built as designed, with these notes:
+
+- The "Not on BGG" section comes first on the collection page, above a new **From BGG** heading: with a long BGG
+  collection, a button under it would be as hidden as the one on the bring page.
+- Adding asks BGG for the typed name first (`GameSearch.search(askBgg = true)`): the bring page only offers adding after
+  a search, but the collection page doesn't, so without it a real game could be made a second time as one not on BGG.
+  While BGG isn't answering nothing is added.
+- Adding or removing sends `collection-changed`, and the BGG part reloads quietly, so a game marked as explainable moves
+  in or out of the "You can also explain" list.
+- No mockup: the screen is built from existing components (`collectionItem`, `unlistedGameFields`, `gf-wish`).
