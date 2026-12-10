@@ -43,7 +43,7 @@ private val PREVIEW_SYNC = """
       if d is empty
         put 'Pick a date' into #pv-date
       else
-        js(d) return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) end
+        call gorefestPreviewDate(d)
         put it into #pv-date
       end
 """.trimIndent()

@@ -243,6 +243,16 @@ class GameDayRoutesTest {
     }
 
     @Test
+    @Obligation("WEB-24")
+    fun `the invite preview formats the date with a function from forms_js, not a js block the policy blocks`() = webTest { client ->
+        val page = client.get("/gamedays/new").page()
+
+        page.one("form").attr("_") shouldContain "call gorefestPreviewDate(d)"
+        page.select("script[src=/static/js/forms.js]").size shouldBe 1
+        client.get("/static/js/forms.js").bodyAsText() shouldContain "function gorefestPreviewDate(d)"
+    }
+
+    @Test
     @Obligation("WEB-6")
     fun `the saved theme is applied before anything else loads`() = webTest { client ->
         val head = client.get("/").page().head()

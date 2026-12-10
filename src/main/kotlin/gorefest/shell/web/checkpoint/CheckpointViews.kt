@@ -34,8 +34,11 @@ private data class LogSummary(val game: String?, val players: Int, val duration:
 /** Said under the summary when only one player is ticked on a game day with others. */
 const val JUST_YOU = "Just you? Tick who else played."
 
-/** Said under the summary when fewer are ticked than [game] needs. The form's hyperscript says the same. */
-fun tooFew(game: String, minPlayers: Int) = "$game needs at least $minPlayers players. Tick who else played, or log it as it is if someone without an account joined in."
+/** Said under the summary when fewer are ticked than the game needs; the form hands it to forms.js, which fills it in too. */
+private const val TOO_FEW = "{game} needs at least {min} players. Tick who else played, or log it as it is if someone without an account joined in."
+
+/** Said under the summary when fewer are ticked than [game] needs. */
+fun tooFew(game: String, minPlayers: Int) = TOO_FEW.replace("{game}", game).replace("{min}", minPlayers.toString())
 
 /** "45m" is "about 45 min", "2h" is "about 2 h", "3h+" is "3 h or more". The form's hyperscript says the same. */
 private fun durationText(label: String): String {
@@ -80,28 +83,12 @@ fun HTML.logPage(view: LogFormView, checkpoint: String, me: CurrentPlayer, value
     }
 }
 
-/** Updates the summary card and the dock label as choices change, in the browser: no round trip. */
-private const val LOG_SUMMARY_SCRIPT = """def update()
-  js(me)
-    const g = me.querySelector('input[name=game]:checked');
-    const name = g ? g.closest('label').querySelector('.gf-tile__name').textContent : '';
-    const n = me.querySelectorAll('input[name=players]:checked').length;
-    const d = (me.querySelector('input[name=duration]:checked') || {}).value || '';
-    const m = /^(\d+)(m|h)(\+)?$/.exec(d);
-    const time = !m ? 'no time chosen' : m[2] === 'h' ? (m[3] ? m[1] + ' h or more' : 'about ' + m[1] + ' h') : 'about ' + m[1] + ' min';
-    const who = n + (n === 1 ? ' player' : ' players');
-    const alone = n === 1 && me.querySelectorAll('input[name=players]').length > 1;
-    const min = g ? parseInt(g.dataset.minPlayers || '1', 10) : 1;
-    const check = name && n < min ? name + ' needs at least ' + min + ' players. Tick who else played, or log it as it is if someone without an account joined in.' : alone ? '$JUST_YOU' : '';
-    const say = function (key, text) { document.querySelectorAll('[data-log=' + key + ']').forEach(function (el) { el.textContent = text; }); };
-    say('game', name || 'Pick a game');
-    say('about', who + ' · ' + time);
-    say('dock', name ? (alone ? 'Just you? ' : '') + 'Log ' + name + ' · ' + who + ' · ' + d : 'Log it');
-    document.querySelectorAll('[data-log=check]').forEach(function (el) { el.textContent = check; el.hidden = !check; });
-  end
-end
-init call update()
-on change call update()"""
+/**
+ * Updates the summary card and the dock label as choices change, in the browser: no round trip. The warnings' wording
+ * rides on the form (`data-just-you`, `data-too-few`), so it lives here only and needs no quoting inside the script.
+ */
+private const val LOG_SUMMARY_SCRIPT = """init call gorefestLogSummary(me)
+on change call gorefestLogSummary(me)"""
 
 fun TagConsumer<*>.logForm(view: LogFormView, me: CurrentPlayer, values: Parameters, error: String?) =
     form(action = "/gamedays/${view.gameDay.id}/log", method = FormMethod.post, classes = "gf-log") {
@@ -109,6 +96,8 @@ fun TagConsumer<*>.logForm(view: LogFormView, me: CurrentPlayer, values: Paramet
         hx("post", "/gamedays/${view.gameDay.id}/log")
         hx("swap", "outerHTML")
         hyperscript(LOG_SUMMARY_SCRIPT)
+        attributes["data-just-you"] = JUST_YOU
+        attributes["data-too-few"] = TOO_FEW
         val summary = logSummary(view, values)
         if (error != null) errorNotice(error)
         values["again"]?.let { hiddenInput("again", it) }

@@ -87,4 +87,20 @@ class PageChecksTest {
         // The same action twice (the dock repeats the page's main button) is fine.
         html("""<a href="/bring">Bring games</a><a href="/bring">Bring games</a>""").shouldTellAlikeControlsApart()
     }
+
+    @Test
+    @Obligation("WEB-24")
+    fun `a script that needs eval fails the page`() {
+        shouldThrow<AssertionError> { html("""<form _="on input set d to #date's value js(d) return d end put it into #pv-date"></form>""").shouldNeedNoEval() }
+        shouldThrow<AssertionError> { html("""<form _="def update()&#10;  js(me)&#10;    me.reset();&#10;  end&#10;end"></form>""").shouldNeedNoEval() }
+        shouldThrow<AssertionError> { html("""<form _="on click js alert(1) end"></form>""").shouldNeedNoEval() }
+        shouldThrow<AssertionError> { html("""<button hx-on:click="alert(1)">Go</button>""").shouldNeedNoEval() }
+        shouldThrow<AssertionError> { html("""<div hx-vals="js:{a: 1}"></div>""").shouldNeedNoEval() }
+        shouldThrow<AssertionError> { html("""<button data-hx-on:click="alert(1)">Go</button>""").shouldNeedNoEval() }
+        shouldThrow<AssertionError> { html("""<div hx-vals="javascript:{a: 1}"></div>""").shouldNeedNoEval() }
+        shouldThrow<AssertionError> { html("""<input hx-trigger="keyup[key=='Enter']">""").shouldNeedNoEval() }
+        shouldThrow<AssertionError> { html("""<div data-script="on click js alert(1) end"></div>""").shouldNeedNoEval() }
+        html("""<input hx-trigger="keyup changed delay:300ms">""").shouldNeedNoEval()
+        html("""<form _="on input call gorefestPreviewDate(d) put it into #pv-date"></form><script src="/static/js/forms.js"></script>""").shouldNeedNoEval()
+    }
 }

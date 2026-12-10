@@ -36,6 +36,7 @@ import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.string.shouldNotContain
 import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import io.ktor.client.request.header
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.parameters
@@ -116,7 +117,7 @@ class CheckpointRoutesTest {
         // On a phone the dock holds the button and says what will be logged; the hyperscript keeps both current.
         page.one(".gf-dock.gf-phone-only button").attr("form") shouldBe "log-form"
         page.one(".gf-dock [data-log=dock]").text() shouldBe "Just you? Log Azul · 1 player · 45m"
-        page.one("#log-form").attr("_").contains("on change call update()") shouldBe true
+        page.one("#log-form").attr("_") shouldContain "on change call gorefestLogSummary(me)"
     }
 
     @Test
@@ -462,7 +463,9 @@ class CheckpointRoutesTest {
         check.text() shouldBe tooFew("Azul", 2)
         check.hasAttr("hidden") shouldBe false
         client.get("$log?game=$azul&players=$kimId&players=$anna").page().one("#log-form [data-log=check]").hasAttr("hidden") shouldBe true
-        client.get(log).page().one("#log-form").attr("_") shouldContain "dataset.minPlayers"
+        client.get("/static/js/forms.js").bodyAsText() shouldContain "dataset.minPlayers"
+        // The browser fills in the same sentence the server says.
+        client.get(log).page().one("#log-form").attr("data-too-few").replace("{game}", "Azul").replace("{min}", "2") shouldBe tooFew("Azul", 2)
         client.get(log).page().one("#log-form input[name=game][value=$azul]").attr("data-min-players") shouldBe "2"
 
         // Someone without an account played too: it logs as it is.
@@ -478,7 +481,8 @@ class CheckpointRoutesTest {
         page.one("#log-form [data-log=check]").text() shouldBe JUST_YOU
         page.one("#log-form [data-log=check]").hasAttr("hidden") shouldBe false
         page.one(".gf-dock [data-log=dock]").text() shouldBe "Just you? Log Cascadia · 1 player · 45m"
-        page.one("#log-form").attr("_") shouldContain "data-log=check"
+        page.one("#log-form").attr("data-just-you") shouldBe JUST_YOU
+        client.get("/static/js/forms.js").bodyAsText() shouldContain "[data-log=check]"
 
         client.get("$log?game=$cascadia&players=$kimId&players=$anna").page().one("#log-form [data-log=check]").hasAttr("hidden") shouldBe true
 

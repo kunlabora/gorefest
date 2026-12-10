@@ -21,7 +21,32 @@ suspend fun HttpResponse.page(): Document = Jsoup.parse(bodyAsText()).also {
     it.shouldHaveSoundStructure()
     it.shouldTellAlikeControlsApart()
     it.shouldHaveAWayHome()
+    it.shouldNeedNoEval()
 }
+
+/**
+ * Nothing on the page needs eval, which the Content-Security-Policy forbids (WEB-24): no hyperscript `js` block (in `_`,
+ * `script` or `data-script`), no `hx-on` attribute, no `js:` or `javascript:` value, no htmx trigger filter (`keyup[…]`),
+ * with or without htmx's `data-` prefix. The browser would refuse it, and whatever it was for silently stops working.
+ */
+fun Element.shouldNeedNoEval() {
+    val needEval = select("*").flatMap { el ->
+        el.attributes().filter { a ->
+            val key = a.key.removePrefix("data-")
+            val value = a.value.trimStart()
+            key.startsWith("hx-on") || value.startsWith("js:") || value.startsWith("javascript:") ||
+                (key == "hx-trigger" && '[' in value) ||
+                (key in HYPERSCRIPT_ATTRIBUTES && HYPERSCRIPT_JS_BLOCK.containsMatchIn(a.value))
+        }.map { a -> "<${el.tagName()} ${a.key}=\"${a.value.trim().take(80)}…\">" }
+    }
+    withClue("no script on the page needs eval; call a named function from /static/js instead: $needEval") { needEval shouldBe emptyList() }
+}
+
+/** The attributes hyperscript reads its script from. */
+private val HYPERSCRIPT_ATTRIBUTES = setOf("_", "script")
+
+/** A hyperscript `js` command, `js(d) … end` or `js … end`: hyperscript runs its body through eval. */
+private val HYPERSCRIPT_JS_BLOCK = Regex("""(^|\s)js(\(|\s)""")
 
 /** The app bar links home outside the nav, which phones hide, so no page leaves a phone with only the back button (WEB-23). */
 fun Element.shouldHaveAWayHome() {
@@ -43,6 +68,7 @@ suspend fun HttpResponse.fragment(): Element {
         it.shouldHaveSoundIds(references = FRAGMENT_REFERENCES)
         it.shouldGroupEveryChoice()
         it.shouldAnnounceItself()
+        it.shouldNeedNoEval()
     }
 }
 

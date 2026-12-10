@@ -3,6 +3,7 @@ package gorefest.architecture
 import com.lemonappdev.konsist.api.Konsist
 import gorefest.contract.Obligation
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
@@ -164,11 +165,30 @@ class ArchitectureTest {
     }
 
     @Test
-    @Obligation("WEB-21")
+    @Obligation("WEB-21", "WEB-24")
     fun `hyperscript and htmx run without eval, which the Content-Security-Policy forbids`() {
         shell.flatMap { file ->
             EVAL_SCRIPT.findAll(file.code).map { "${file.name}: ${it.value.trim()}. Call a named function from /static/js instead" }
         }.shouldBeEmpty()
+    }
+
+    @Test
+    @Obligation("WEB-24")
+    fun `the eval rule sees a js block however the script is held`() {
+        listOf(
+            "hyperscript(\"on click js alert(1) end\")",
+            "private const val X = \"on click js alert(1) end\"",
+            "private const val X = \"\"\"on input\n  js(d) return d end\n  put it into #pv-date\"\"\"",
+            "private const val X = \"\"\"def update()\n  js(me)\n    me.reset();\n  end\nend\"\"\"",
+            "hx(\"on:click\", \"alert(1)\")",
+            "hx(\"vals\", \"javascript:{a: 1}\")",
+            "hx(\"trigger\", \"keyup[key=='Enter']\")",
+        ).forEach { code -> withClue(code) { EVAL_SCRIPT.containsMatchIn(code) shouldBe true } }
+        listOf(
+            "script(src = \"/static/js/forms.js\") {}",
+            "hyperscript(\"on input call gorefestPreviewDate(d) put it into #pv-date\")",
+            "hx(\"trigger\", \"keyup changed delay:300ms\")",
+        ).forEach { code -> withClue(code) { EVAL_SCRIPT.containsMatchIn(code) shouldBe false } }
     }
 
     /** The file's text without comments, so a KDoc that mentions `button(` isn't a call. */
@@ -229,8 +249,13 @@ class ArchitectureTest {
         /** Re-inserts a fragment that kotlinx.html has already rendered, and so escaped. */
         val RAW_HTML_ALLOWED = setOf("Responses")
 
-        /** Script the browser can only run through eval: a hyperscript `js` block, htmx's `hx-on`, a `js:` value. */
-        val EVAL_SCRIPT = Regex("""hyperscript\("[^"]*\bjs\b[^"]*"|hx\("on|"hx-on|"js:""")
+        /**
+         * Script the browser can only run through eval: a hyperscript `js` block, htmx's `hx-on`, a `js:` value. The `js`
+         * block is matched wherever it is written, not only inline in `hyperscript("…")`: a script kept in a named
+         * constant (`PREVIEW_SYNC`, `LOG_SUMMARY_SCRIPT`) slipped past that (WEB-24). Kotlin has no `js(` call, no line
+         * that starts with `js ` and no ` js … end`, so each is hyperscript.
+         */
+        val EVAL_SCRIPT = Regex("""(?m)\bjs\(|^\s*js\s|\sjs\s[^"\n]*\bend\b|hyperscript\("[^"]*\bjs\b[^"]*"|hx\("on|"hx-on|"js:|"javascript:|hx\("trigger",\s*"[^"]*\[""")
 
         /** ARIA written by hand: `aria-*` and `role` attributes. */
         val RAW_ARIA = Regex("""attributes\["(aria-[a-z]+|role)"]|\brole\s*=""")

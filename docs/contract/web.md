@@ -50,3 +50,4 @@ What every page promises, whatever the feature.
 
 - **WEB-21** Every response tells the browser to run only scripts from the site's own files (no inline script, no eval) and not to let other sites frame it, so text that slipped through unescaped still can't run.
 - **WEB-22** Pages hold no inline script: every script element loads a file, and no element carries an `on…` handler.
+- **WEB-24** Everything a page does in the browser works under that policy: no hyperscript or htmx on it needs eval (a hyperscript `js` block, `hx-on`, a `js:` value), so nothing it does is blocked, such as the invite preview following the date as it's picked.
