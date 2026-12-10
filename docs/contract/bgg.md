@@ -21,7 +21,7 @@ What Boardfest promises about BoardGameGeek: linking an account, collections, ga
 - **BGG-35** Several players can link the same BGG account, whatever the case of the username, each with their own copy of its collection.
 - **BGG-36** The link page says that nobody checks the account is theirs, and that a household can share one.
 - ~~**BGG-10**~~ Until a player has linked an account, the home page suggests linking, and the collection and bring pages send them to link one, dropped 2026-12-10: the collection page opens without a link, for games not on BGG (BGG-38, U30).
-- **BGG-38** Until a player has linked an account, the home page and the bring page suggest linking one, and the collection page offers it where the BGG games would be, above the games not on BGG in their collection.
+- **BGG-38** Until a player has linked an account, the home page and the bring page suggest linking one, and the collection page offers it where the BGG games would be, under the games not on BGG in their collection.
 
 ## Collections
 

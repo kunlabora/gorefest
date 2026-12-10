@@ -13,11 +13,15 @@ class GameSearch(private val catalog: Catalog, private val bgg: BggGateway, priv
         fun nothingFor(query: String): String? = query.trim().takeIf { games.isEmpty() && !tooShort && it.isNotEmpty() }
     }
 
-    suspend fun search(query: String): Result {
+    /**
+     * Games matching [query]: our own cache first, BGG when that comes up short. [askBgg] asks BGG even when the cache has
+     * plenty, for when what matters is whether BGG has a game by that very name (U30).
+     */
+    suspend fun search(query: String, askBgg: Boolean = false): Result {
         val q = query.trim()
         if (q.length < MIN_LENGTH) return Result(emptyList(), tooShort = true)
         val local = catalog.search(q)
-        if (local.size >= ENOUGH) return Result(local.take(LIMIT))
+        if (local.size >= ENOUGH && !askBgg) return Result(local.take(LIMIT))
         val key = q.lowercase()
         val known = misses[key]
         if (known != null && known.until.isAfter(clock.instant())) return Result(local.take(LIMIT), bggUnavailable = known.failed)

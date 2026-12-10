@@ -128,7 +128,7 @@ class CollectionTest {
 
         val done = client.get("/collection/status").fragment()
         done shouldReplace "collection"
-        done.hasAttr("hx-trigger") shouldBe false
+        done.attr("hx-trigger") shouldBe "$COLLECTION_CHANGED from:body"
         done.select(".gf-game__name").map { it.text() } shouldContainExactly listOf("Azul", "Brass: Birmingham")
         done.select(".gf-game__meta").first()!!.text() shouldBe "30–45 min · medium-light · 2–4"
     }

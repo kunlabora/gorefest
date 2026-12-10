@@ -20,11 +20,17 @@ data class CollectionView(
     val linked: Boolean = true,
 )
 
+/** Sent when a game went in or out of my collection by hand (U30), so the BGG part, with its explain list, reloads. */
+const val COLLECTION_CHANGED = "collection-changed"
+
 /** The games not on BGG in my collection (U30), with the ones I added myself, which I can edit (U29). */
 data class AddedGamesView(val games: List<Game>, val explains: Set<BggId>, val mine: Set<BggId>)
 
 /** [onward] is where the player was going before linking BGG (bringing games, say): it gets the page's one brand button. */
-fun HTML.collectionPage(view: CollectionView, added: AddedGamesView, me: CurrentPlayer, bringRequestsAllowed: Boolean, onward: String? = null) = page("Your collection", site = SiteBar(me, Nav.COLLECTION)) {
+fun HTML.collectionPage(
+    view: CollectionView, added: AddedGamesView, me: CurrentPlayer, bringRequestsAllowed: Boolean, onward: String? = null,
+    addForm: UnlistedGameForm? = null, addAlert: String? = null,
+) = page("Your collection", site = SiteBar(me, Nav.COLLECTION)) {
     wrap("gf-collection") {
         p("gf-kicker") { +"BoardGameGeek" }
         pageHeading("Your collection")
@@ -34,7 +40,7 @@ fun HTML.collectionPage(view: CollectionView, added: AddedGamesView, me: Current
         }
         consumer.bringRequestsSwitch(bringRequestsAllowed)
         // The games not on BGG first: a short list, so adding one isn't hidden under a long BGG collection.
-        consumer.addedGames(added)
+        consumer.addedGames(added, addForm, alert = addAlert)
         sectionHeading("From BGG")
         consumer.collection(view)
     }
@@ -42,46 +48,53 @@ fun HTML.collectionPage(view: CollectionView, added: AddedGamesView, me: Current
 
 private fun onwardLabel(path: String) = if (path.endsWith("/bring")) "Back to bringing games" else "Carry on"
 
-/** Polls every 2 s while BGG is still working, then shows the games. */
-fun TagConsumer<*>.collection(view: CollectionView) = div("gf-stack") {
+/**
+ * Polls every 2 s while BGG is still working, then shows the games. Once it's done (or there's no BGG link), it reloads
+ * quietly when a game went in or out of the collection by hand, which moves it in or out of the explain list (U30).
+ */
+fun TagConsumer<*>.collection(view: CollectionView, quiet: Boolean = false) = div("gf-stack") {
     id = "collection"
-    if (!view.linked) {
-        refreshesQuietly()
-        p("gf-muted") {
-            +"Link your BGG account to bring in the games you own there. "
-            a("/bgg?returnTo=%2Fcollection", classes = "gf-link") { +"Link BGG" }
-        }
-        explainsElsewhere(view.explainsElsewhere)
-        return@div
-    }
     val sync = view.sync
-    announce(
-        when (sync?.status) {
-            SyncStatus.QUEUED, null -> sync?.message ?: "Asking BGG for your collection"
-            SyncStatus.FAILED -> sync.message ?: "That didn't work."
-            SyncStatus.DONE -> "${view.games.size.of("game")} from BGG"
-        },
-    )
-    when (sync?.status) {
-        SyncStatus.QUEUED, null -> {
-            hx("get", "/collection/status")
-            hx("trigger", "every 2s")
-            hx("swap", "outerHTML")
+    val polling = view.linked && (sync == null || sync.status == SyncStatus.QUEUED)
+    hx("get", if (polling) "/collection/status" else "/collection/status?quiet=true")
+    hx("trigger", if (polling) "every 2s" else "$COLLECTION_CHANGED from:body")
+    hx("swap", "outerHTML")
+    if (quiet || !view.linked) refreshesQuietly() else announce(syncAnnouncement(view))
+    when {
+        !view.linked -> linkOffer(view)
+        sync == null || sync.status == SyncStatus.QUEUED -> {
             busyNotice(sync?.message ?: "Asking BGG for your collection")
             p("gf-small gf-muted") { +"BGG can take a few minutes for big collections. You can leave this page; it carries on." }
         }
-        SyncStatus.FAILED -> {
+        sync.status == SyncStatus.FAILED -> {
             errorNotice(sync.message ?: "That didn't work.")
             syncButton("Try again")
         }
-        SyncStatus.DONE -> {
-            p("gf-muted") { +"${view.games.size} games from ${sync.username} on BGG." }
-            if (view.games.isEmpty()) emptyState("No games in your BGG collection", "Mark games as owned on BGG, then sync again.")
-            else ul("gf-list gf-collection__list") { view.games.forEach { collectionItem(it, canExplain = it.id in view.explains) } }
-            explainsElsewhere(view.explainsElsewhere)
-            syncButton("Sync again")
-        }
+        else -> syncedGames(view, sync.username)
     }
+}
+
+/** Without a BGG link: the offer to link one, and any marks on games outside the collection. */
+private fun FlowContent.linkOffer(view: CollectionView) {
+    p("gf-muted") {
+        +"Link your BGG account to bring in the games you own there. "
+        a("/bgg?returnTo=%2Fcollection", classes = "gf-link") { +"Link BGG" }
+    }
+    explainsElsewhere(view.explainsElsewhere)
+}
+
+private fun syncAnnouncement(view: CollectionView): String = when (view.sync?.status) {
+    SyncStatus.QUEUED, null -> view.sync?.message ?: "Asking BGG for your collection"
+    SyncStatus.FAILED -> view.sync.message ?: "That didn't work."
+    SyncStatus.DONE -> "${view.games.size.of("game")} from BGG"
+}
+
+private fun FlowContent.syncedGames(view: CollectionView, username: String) {
+    p("gf-muted") { +"${view.games.size} games from $username on BGG." }
+    if (view.games.isEmpty()) emptyState("No games in your BGG collection", "Mark games as owned on BGG, then sync again.")
+    else ul("gf-list gf-collection__list") { view.games.forEach { consumer.collectionItem(it, canExplain = it.id in view.explains) } }
+    explainsElsewhere(view.explainsElsewhere)
+    syncButton("Sync again")
 }
 
 /**
@@ -110,7 +123,7 @@ fun TagConsumer<*>.collectionItem(game: Game, canExplain: Boolean, announcement:
  * The games not on BGG in my collection (U30), and the way to add one: the button, or the form in its place ([form]).
  * Outside `#collection`, so the sync's polling doesn't redraw it.
  */
-fun TagConsumer<*>.addedGames(view: AddedGamesView, form: UnlistedGameForm? = null, announcement: String? = null) = section("gf-stack") {
+fun TagConsumer<*>.addedGames(view: AddedGamesView, form: UnlistedGameForm? = null, announcement: String? = null, alert: String? = null) = section("gf-stack") {
     id = "collection-added"
     if (announcement != null) announce(announcement)
     sectionHeading("Not on BGG")
@@ -131,6 +144,7 @@ fun TagConsumer<*>.addedGames(view: AddedGamesView, form: UnlistedGameForm? = nu
             hx("target", "#collection-added")
             hx("swap", "outerHTML")
             heading(Level.H3, "Add a game that's not on BGG")
+            if (alert != null) errorNotice(alert)
             p("gf-small gf-muted") { +"It goes in your collection, and everyone can find it in search. Players and time help pick it for the right table." }
             unlistedGameFields(form)
             div("gf-unlisted-form__actions") {

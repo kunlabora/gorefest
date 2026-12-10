@@ -214,4 +214,84 @@ class CollectionUnlistedTest {
         client.htmxPost("/collection/${bramsGame.id}/remove", Parameters.Empty).status shouldBe HttpStatusCode.NotFound
         sync.collection(kimId) shouldBe setOf(brass, azul)
     }
+
+    @Test
+    @Obligation("SH-47")
+    fun `a name BGG has is refused even when nobody searched for it before`() = test.webTest(session = kim) { client ->
+        app.catalog.search("Wingspan").shouldBeEmpty()
+
+        val refused = client.add("Wingspan").fragment()
+
+        refused.one("#unlisted-name-error").text() shouldBe "That's on BGG as Wingspan. Mark it as owned there, then sync."
+        app.catalog.search("Wingspan").map { it.onBgg } shouldContainExactly listOf(true)
+        sync.collection(kimId) shouldBe setOf(brass, azul)
+    }
+
+    @Test
+    @Obligation("SH-47")
+    fun `nothing is added while BGG isn't answering`() = test.webTest(session = kim) { client ->
+        test.bgg.searchDown = true
+
+        val refused = client.add("Kim's Castles").fragment()
+
+        refused shouldReplace "collection-added"
+        refused.one("#collection-added [role=alert]").text() shouldBe "BGG isn't answering, so we can't check that name. Try again in a minute."
+        refused.one("input[name=name]").`val`() shouldBe "Kim's Castles"
+        app.catalog.search("Kim's Castles").shouldBeEmpty()
+    }
+
+    @Test
+    @Obligation("SH-47")
+    fun `without htmx the form comes plain, and a refusal shows the whole page with the form kept`() = test.webTest(session = kim) { client ->
+        client.get("/collection/unlisted").headers["Location"] shouldBe "/collection"
+        client.get("/collection/added").headers["Location"] shouldBe "/collection"
+
+        val page = client.submitForm("/collection/unlisted", parameters { append("name", ""); append("minPlayers", "2"); append("maxPlayers", "4"); append("minutes", "45") }).page()
+
+        page.one("#collection-added #unlisted-name-error").text() shouldBe "Give the game a name."
+        page.one("#collection-added input[name=minPlayers]").`val`() shouldBe "2"
+        client.submitForm("/collection/unlisted", parameters { append("name", "Kim's Castles"); append("minPlayers", "2"); append("maxPlayers", "4"); append("minutes", "45") })
+            .headers["Location"] shouldBe "/collection"
+    }
+
+    @Test
+    @Obligation("SH-48")
+    fun `adding or removing a marked game moves it in and out of the explain list outside the collection, without a reload`() = test.webTest(session = kim) { client ->
+        val castles = app.unlistedGames.add("Kim's Castles", 2, 4, 45, bramId, test.clock.instant())
+        app.commands.handle(gorefest.core.player.SetCanExplainDecider, gorefest.core.player.SetCanExplain(kimId, castles.id, true))
+        val outside = "#collection .gf-collection__list #collection-${castles.id}"
+        client.get("/collection").page().select(outside).size shouldBe 1
+        client.get("/collection").page().one("#collection").attr("hx-trigger") shouldBe "$COLLECTION_CHANGED from:body"
+
+        val added = client.add("Kim's Castles")
+        added.headers["HX-Trigger"] shouldBe COLLECTION_CHANGED
+        val refreshed = client.htmxGet(client.get("/collection").page().one("#collection").attr("hx-get")).fragment()
+        refreshed shouldReplace "collection"
+        refreshed.attr("data-quiet") shouldBe "true"
+        refreshed.select("#collection-${castles.id}").shouldBeEmpty()
+        client.get("/collection").page().select("#collection-${castles.id}").size shouldBe 1
+
+        client.htmxPost("/collection/${castles.id}/remove", Parameters.Empty).headers["HX-Trigger"] shouldBe COLLECTION_CHANGED
+        client.htmxGet("/collection/status?quiet=true").fragment().select("#collection-${castles.id}").size shouldBe 1
+    }
+
+    @Test
+    @Obligation("BGG-38")
+    fun `without a BGG link the offer to link sits under the games not on BGG`() = test.webTest(session = bram) { client ->
+        val page = client.get("/collection").page()
+        page.select("#collection-added, #collection").map { it.id() } shouldContainExactly listOf("collection-added", "collection")
+    }
+
+    @Test
+    @Obligation("SH-49")
+    fun `erasing a player empties their collection, and the games not on BGG stay in search`() = test.webTest(session = kim) { client ->
+        client.add("Kim's Castles")
+        app.db.transaction { app.store.append(listOf(gorefest.core.PlayerRegistered(kimId))) }
+        app.catchUp()
+
+        app.accountEraser.erase(kimId) shouldBe gorefest.shell.auth.AccountEraser.Result.Erased
+
+        sync.collection(kimId).shouldBeEmpty()
+        app.catalog.search("Kim's Castles").map { it.name } shouldContainExactly listOf("Kim's Castles")
+    }
 }

@@ -15,7 +15,9 @@ import gorefest.shell.bgg.CollectionSyncState
 import gorefest.shell.bgg.SyncStatus
 import gorefest.shell.web.CurrentPlayer
 import gorefest.shell.web.authenticated
+import gorefest.core.game.Game
 import gorefest.core.game.UnlistedGame
+import io.ktor.server.response.header
 import gorefest.shell.web.isHtmx
 import gorefest.shell.web.redirect
 import gorefest.shell.web.shelf.UnlistedGameForm
@@ -47,7 +49,8 @@ fun Route.collectionRoutes(app: App) {
     get("/collection/status") {
         authenticated {
             val view = collectionView(app, contextOf<CurrentPlayer>())
-            respondFragment { collection(view) }
+            val quiet = call.parameters["quiet"] == "true"
+            respondFragment { collection(view, quiet) }
         }
     }
 
@@ -95,16 +98,16 @@ private fun Route.addedGameRoutes(app: App) {
     /** The games not on BGG in my collection, with the button to add one (U30): "Never mind" on the form. */
     get("/collection/added") {
         authenticated {
-            val me = contextOf<CurrentPlayer>()
-            addedGamesView(app, me).let { view -> respondFragment { addedGames(view, announcement = "Your games not on BGG") } }
+            val view = addedGamesView(app, contextOf<CurrentPlayer>())
+            if (isHtmx) respondFragment { addedGames(view, announcement = "Your games not on BGG") } else redirect("/collection")
         }
     }
 
     /** The form for a game that isn't on BGG, in place of the button (U30). */
     get("/collection/unlisted") {
         authenticated {
-            val me = contextOf<CurrentPlayer>()
-            addedGamesView(app, me).let { view -> respondFragment { addedGames(view, UnlistedGameForm(), announcement = "Add a game that's not on BGG") } }
+            val view = addedGamesView(app, contextOf<CurrentPlayer>())
+            if (isHtmx) respondFragment { addedGames(view, UnlistedGameForm(), announcement = "Add a game that's not on BGG") } else redirect("/collection")
         }
     }
 
@@ -112,18 +115,20 @@ private fun Route.addedGameRoutes(app: App) {
     post("/collection/unlisted") {
         authenticated {
             val me = contextOf<CurrentPlayer>()
-            val typed = call.receiveParameters().unlistedGameForm()
-            val numbers = typed.numbers()
-            val problems = UnlistedGame.problems(typed.name, numbers[0], numbers[1], numbers[2])
-            val checkAgain = "Check the game's details"
-            if (problems.isNotEmpty()) return@authenticated addedGamesView(app, me).let { view -> respondFragment { addedGames(view, typed.copy(problems = problems), checkAgain) } }
-            // No problems means all three are numbers.
-            val (min, max, minutes) = numbers.filterNotNull()
-            val game = app.unlistedGames.add(typed.name, min, max, minutes, me.id, app.clock.instant())
-            if (game.onBgg) return@authenticated addedGamesView(app, me).let { view -> respondFragment { addedGames(view, typed.copy(onBggAs = game.name), checkAgain) } }
-            app.collectionSync.add(me.id, game.id)
-            if (!isHtmx) return@authenticated redirect("/collection")
-            addedGamesView(app, me).let { view -> respondFragment { addedGames(view, announcement = "Added ${game.name} to your collection") } }
+            val adding = addToCollection(app, me, call.receiveParameters().unlistedGameForm())
+            val view = addedGamesView(app, me)
+            when {
+                adding is Adding.Refused && isHtmx -> respondFragment { addedGames(view, adding.form, "Check the game's details", adding.alert) }
+                adding is Adding.Refused -> {
+                    val bgg = collectionView(app, me)
+                    call.respondHtml { collectionPage(bgg, view, me, app.bringRequests.accepts(me.id), addForm = adding.form, addAlert = adding.alert) }
+                }
+                !isHtmx -> redirect("/collection")
+                else -> {
+                    call.response.header("HX-Trigger", COLLECTION_CHANGED)
+                    respondFragment { addedGames(view, announcement = "Added ${(adding as Adding.Added).game.name} to your collection") }
+                }
+            }
         }
     }
 
@@ -134,7 +139,35 @@ private fun Route.addedGameRoutes(app: App) {
             val game = call.parameters["game"]?.toIntOrNull()?.let { app.catalog[BggId(it)] }
             if (game == null || !app.collectionSync.remove(me.id, game.id)) return@authenticated call.respond(HttpStatusCode.NotFound)
             if (!isHtmx) return@authenticated redirect("/collection")
-            addedGamesView(app, me).let { view -> respondFragment { addedGames(view, announcement = "Removed ${game.name} from your collection") } }
+            call.response.header("HX-Trigger", COLLECTION_CHANGED)
+            val view = addedGamesView(app, me)
+            respondFragment { addedGames(view, announcement = "Removed ${game.name} from your collection") }
+        }
+    }
+}
+
+private sealed interface Adding {
+    data class Added(val game: Game) : Adding
+    /** The form to show again, with what's wrong next to a field, or an [alert] over the form. */
+    data class Refused(val form: UnlistedGameForm, val alert: String? = null) : Adding
+}
+
+/**
+ * Checks the typed game and adds it to [me]'s collection. BGG is asked about the name first, so a game BGG has is found
+ * (and refused) even when nobody searched for it before, and nothing is added while BGG can't be asked.
+ */
+private suspend fun addToCollection(app: App, me: CurrentPlayer, typed: UnlistedGameForm): Adding {
+    val numbers = typed.numbers()
+    val problems = UnlistedGame.problems(typed.name, numbers[0], numbers[1], numbers[2])
+    return when {
+        problems.isNotEmpty() -> Adding.Refused(typed.copy(problems = problems))
+        app.gameSearch.search(typed.name, askBgg = true).bggUnavailable ->
+            Adding.Refused(typed, alert = "BGG isn't answering, so we can't check that name. Try again in a minute.")
+        else -> {
+            // No problems means all three are numbers.
+            val (min, max, minutes) = numbers.filterNotNull()
+            val game = app.unlistedGames.add(typed.name, min, max, minutes, me.id, app.clock.instant())
+            if (game.onBgg) Adding.Refused(typed.copy(onBggAs = game.name)) else Adding.Added(game).also { app.collectionSync.add(me.id, game.id) }
         }
     }
 }

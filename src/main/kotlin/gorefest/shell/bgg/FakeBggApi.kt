@@ -18,6 +18,9 @@ class FakeBggApi(private val catalog: List<Game> = DevCatalog.games) : BggApi {
     /** How many more times a collection request answers "queued" (202) before it's ready. */
     val queuedFor = ConcurrentHashMap<String, Int>()
 
+    /** Searches fail as when BGG isn't answering (tests). */
+    @Volatile var searchDown: Boolean = false
+
     /** Every search query sent. */
     val searchCalls: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
 
@@ -47,7 +50,8 @@ class FakeBggApi(private val catalog: List<Game> = DevCatalog.games) : BggApi {
     }
 
     override suspend fun search(query: String): List<SearchHit> =
-        also { searchCalls += query }.catalog.filter { it.name.contains(query.trim(), ignoreCase = true) }.map { SearchHit(it.id, it.name, it.year) }
+        if (searchDown) throw BggUnavailable("BGG is down (fake)")
+        else also { searchCalls += query }.catalog.filter { it.name.contains(query.trim(), ignoreCase = true) }.map { SearchHit(it.id, it.name, it.year) }
 
     /** 15 games, the same ones every time for the same username, plus every cover game in the catalog so dev mode shows them all. */
     private fun defaultCollection(username: String): Set<BggId> {
