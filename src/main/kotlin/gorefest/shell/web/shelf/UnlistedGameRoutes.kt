@@ -48,12 +48,10 @@ fun Route.unlistedGameRoutes(app: App) {
         authenticated {
             val me = contextOf<CurrentPlayer>()
             val gameDay = memberGameDay(app, me)?.takeUnless { it.closed } ?: return@authenticated call.respond(HttpStatusCode.NotFound)
-            val typed = call.receiveParameters().unlistedGameForm()
-            val numbers = typed.numbers()
-            val problems = UnlistedGame.problems(typed.name, numbers[0], numbers[1], numbers[2])
-            if (problems.isNotEmpty()) return@authenticated respondFragment { unlistedGameForm(gameDay, typed.copy(problems = problems)) }
+            val typed = call.receiveParameters().unlistedGameForm().checked()
+            if (typed.problems.isNotEmpty()) return@authenticated respondFragment { unlistedGameForm(gameDay, typed) }
             // No problems means all three are numbers.
-            val (min, max, minutes) = numbers.filterNotNull()
+            val (min, max, minutes) = typed.numbers().filterNotNull()
             val game = app.unlistedGames.add(typed.name, min, max, minutes, me.id, app.clock.instant())
             val decision = app.commands.handle(BringGameDecider, BringGame(gameDay.id, me.id, game.id, bringing = true))
             if (!isHtmx) return@authenticated redirect("/gamedays/${gameDay.id}/bring")
@@ -88,11 +86,9 @@ fun Route.editUnlistedGameRoutes(app: App) {
             val game = myUnlistedGame(app, me) ?: return@authenticated call.respond(HttpStatusCode.NotFound)
             val params = call.receiveParameters()
             val returnTo = safeReturnTo(params["returnTo"])
-            val typed = params.unlistedGameForm()
-            val numbers = typed.numbers()
-            val problems = UnlistedGame.problems(typed.name, numbers[0], numbers[1], numbers[2])
-            if (problems.isNotEmpty()) return@authenticated respondFragment { editUnlistedGameForm(game, typed.copy(problems = problems), returnTo) }
-            val (min, max, minutes) = numbers.filterNotNull()
+            val typed = params.unlistedGameForm().checked()
+            if (typed.problems.isNotEmpty()) return@authenticated respondFragment { editUnlistedGameForm(game, typed, returnTo) }
+            val (min, max, minutes) = typed.numbers().filterNotNull()
             when (val edit = app.unlistedGames.edit(game.id, me.id, typed.name, min, max, minutes, app.clock.instant())) {
                 is UnlistedGames.Edit.Edited -> redirect(returnTo)
                 is UnlistedGames.Edit.NameTaken -> respondFragment { editUnlistedGameForm(game, typed.copy(nameTakenBy = edit.other.name), returnTo) }
@@ -113,3 +109,6 @@ fun Parameters.unlistedGameForm() =
 
 /** The fewest and most players and the minutes, each null when it isn't a whole number. */
 fun UnlistedGameForm.numbers() = listOf(minPlayers, maxPlayers, minutes).map { it.toIntOrNull() }
+
+/** The form with what's wrong with the typed game in [UnlistedGameForm.problems]. */
+fun UnlistedGameForm.checked(): UnlistedGameForm = copy(problems = numbers().let { UnlistedGame.problems(name, it[0], it[1], it[2]) })

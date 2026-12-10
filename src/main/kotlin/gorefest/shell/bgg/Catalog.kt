@@ -78,10 +78,7 @@ class Collections {
     /** The games from BGG become [games]; the games not on BGG stay. */
     context(tx: Tx)
     fun replace(player: PlayerId, games: Set<BggId>) {
-        tx.connection.prepareStatement("delete from collections where player_id = ? and bgg_id > 0").use {
-            it.setObject(1, player.value.toJavaUuid())
-            it.executeUpdate()
-        }
+        deleteBggGames(player)
         tx.connection.prepareStatement("insert into collections (player_id, bgg_id) values (?, ?)").use { st ->
             games.forEach {
                 st.setObject(1, player.value.toJavaUuid())
@@ -95,11 +92,17 @@ class Collections {
     /** The games from BGG and the sync state (which holds the username); the games not on BGG stay (U30). */
     context(tx: Tx)
     fun forget(player: PlayerId) {
-        tx.connection.prepareStatement("delete from collections where player_id = ? and bgg_id > 0").use {
+        deleteBggGames(player)
+        tx.connection.prepareStatement("delete from collection_syncs where player_id = ?").use {
             it.setObject(1, player.value.toJavaUuid())
             it.executeUpdate()
         }
-        tx.connection.prepareStatement("delete from collection_syncs where player_id = ?").use {
+    }
+
+    /** The games from BGG; the games not on BGG (ids below zero) stay. */
+    context(tx: Tx)
+    private fun deleteBggGames(player: PlayerId) {
+        tx.connection.prepareStatement("delete from collections where player_id = ? and bgg_id > 0").use {
             it.setObject(1, player.value.toJavaUuid())
             it.executeUpdate()
         }

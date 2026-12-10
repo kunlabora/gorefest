@@ -12,6 +12,7 @@ import gorefest.shell.bgg.BggPriority
 import gorefest.shell.bgg.DevCatalog
 import gorefest.shell.web.TestApp
 import gorefest.shell.web.fragment
+import gorefest.shell.web.htmxGet
 import gorefest.shell.web.htmxPost
 import gorefest.shell.web.one
 import gorefest.shell.web.page
@@ -23,7 +24,6 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
-import io.ktor.client.request.header
 import io.ktor.client.request.forms.submitForm
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Parameters
@@ -63,8 +63,6 @@ class CollectionUnlistedTest {
         test.bgg.setCollection("KimPlays", setOf(brass, azul))
         sync.request(kimId, "KimPlays", BggPriority.LINK).join()
     }
-
-    private suspend fun HttpClient.htmxGet(url: String) = get(url) { header("HX-Request", "true") }
 
     private suspend fun HttpClient.add(name: String, min: String = "2", max: String = "4", minutes: String = "45") =
         htmxPost("/collection/unlisted", parameters { append("name", name); append("minPlayers", min); append("maxPlayers", max); append("minutes", minutes) })

@@ -16,11 +16,11 @@ import gorefest.shell.bgg.SyncStatus
 import gorefest.shell.web.CurrentPlayer
 import gorefest.shell.web.authenticated
 import gorefest.core.game.Game
-import gorefest.core.game.UnlistedGame
 import io.ktor.server.response.header
 import gorefest.shell.web.isHtmx
 import gorefest.shell.web.redirect
 import gorefest.shell.web.shelf.UnlistedGameForm
+import gorefest.shell.web.shelf.checked
 import gorefest.shell.web.shelf.numbers
 import gorefest.shell.web.shelf.unlistedGameForm
 import gorefest.shell.web.request.bringRequestsSwitch
@@ -156,16 +156,15 @@ private sealed interface Adding {
  * Checks the typed game and adds it to [me]'s collection. BGG is asked about the name first, so a game BGG has is found
  * (and refused) even when nobody searched for it before, and nothing is added while BGG can't be asked.
  */
-private suspend fun addToCollection(app: App, me: CurrentPlayer, typed: UnlistedGameForm): Adding {
-    val numbers = typed.numbers()
-    val problems = UnlistedGame.problems(typed.name, numbers[0], numbers[1], numbers[2])
+private suspend fun addToCollection(app: App, me: CurrentPlayer, form: UnlistedGameForm): Adding {
+    val typed = form.checked()
     return when {
-        problems.isNotEmpty() -> Adding.Refused(typed.copy(problems = problems))
+        typed.problems.isNotEmpty() -> Adding.Refused(typed)
         app.gameSearch.search(typed.name, askBgg = true).bggUnavailable ->
             Adding.Refused(typed, alert = "BGG isn't answering, so we can't check that name. Try again in a minute.")
         else -> {
             // No problems means all three are numbers.
-            val (min, max, minutes) = numbers.filterNotNull()
+            val (min, max, minutes) = typed.numbers().filterNotNull()
             val game = app.unlistedGames.add(typed.name, min, max, minutes, me.id, app.clock.instant())
             if (game.onBgg) Adding.Refused(typed.copy(onBggAs = game.name)) else Adding.Added(game).also { app.collectionSync.add(me.id, game.id) }
         }
@@ -176,14 +175,14 @@ private suspend fun collectionView(app: App, me: CurrentPlayer): CollectionView 
     val owned = app.collectionSync.collection(me.id)
     val explains = app.explainers.gamesOf(me.id)
     return CollectionView(
-        app.collectionSync.status(me.id), games(app, owned.filter { it.value > 0 }), explains, explainsElsewhere = games(app, explains - owned),
+        app.collectionSync.status(me.id), games(app, owned).filter { it.onBgg }, explains, explainsElsewhere = games(app, explains - owned),
         linked = app.bggAccounts.isLinked(me.id),
     )
 }
 
 private suspend fun addedGamesView(app: App, me: CurrentPlayer): AddedGamesView {
-    val added = games(app, app.collectionSync.collection(me.id).filter { it.value < 0 })
-    return AddedGamesView(added, app.explainers.gamesOf(me.id), added.filter { app.unlistedGames.addedBy(it.id) == me.id }.map { it.id }.toSet())
+    val added = games(app, app.collectionSync.collection(me.id)).filterNot { it.onBgg }
+    return AddedGamesView(added, app.explainers.gamesOf(me.id), app.unlistedGames.addedBy(me.id).map { it.id }.toSet())
 }
 
 private fun games(app: App, ids: Collection<BggId>) = ids.mapNotNull(app.catalog::get).sortedBy { it.name.lowercase() }

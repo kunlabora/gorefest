@@ -10,6 +10,7 @@ import gorefest.core.gameday.gameDayCreated
 import gorefest.core.gameday.gorefest7
 import gorefest.shell.web.TestApp
 import gorefest.shell.web.fragment
+import gorefest.shell.web.htmxGet
 import gorefest.shell.web.htmxPost
 import gorefest.shell.web.one
 import gorefest.shell.web.page
@@ -22,7 +23,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
-import io.ktor.client.request.header
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.parameters
 import org.junit.jupiter.api.BeforeEach
@@ -45,8 +45,6 @@ class UnlistedGameTest {
         app.db.transaction { app.store.append(listOf(gameDayCreated(host = anna), PlayerJoined(gorefest7, anna), PlayerJoined(gorefest7, kimId))) }
         app.catchUp()
     }
-
-    private suspend fun HttpClient.htmxGet(url: String) = get(url) { header("HX-Request", "true") }
 
     private suspend fun HttpClient.add(name: String, min: String = "2", max: String = "4", minutes: String = "45") =
         htmxPost("/gamedays/$gorefest7/bring/unlisted", parameters { append("name", name); append("minPlayers", min); append("maxPlayers", max); append("minutes", minutes) })

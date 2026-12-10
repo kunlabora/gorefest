@@ -15,6 +15,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.cookies.HttpCookies
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.forms.submitForm
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import io.ktor.http.Parameters
@@ -75,6 +76,8 @@ class TestApp(config: AppConfig = AppConfig.dev()) {
         return token
     }
 }
+
+suspend fun HttpClient.htmxGet(url: String) = get(url) { header("HX-Request", "true") }
 
 suspend fun HttpClient.htmxPost(url: String, form: Parameters = Parameters.Empty, currentUrl: String? = null) =
     submitForm(url, form) {
