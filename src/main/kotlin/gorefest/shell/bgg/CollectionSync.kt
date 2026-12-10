@@ -1,5 +1,6 @@
 package gorefest.shell.bgg
 
+import gorefest.core.BggId
 import gorefest.core.PlayerId
 import gorefest.shell.db.Database
 import kotlinx.coroutines.CoroutineScope
@@ -63,7 +64,16 @@ class CollectionSync(
         job
     }
 
-    /** Stops any sync and deletes the collection and sync rows: the player took their BGG account off. */
+    /** Puts a game that isn't on BGG in [player]'s collection (U30); syncing leaves it there. */
+    suspend fun add(player: PlayerId, game: BggId) {
+        require(game.value < 0) { "Only games not on BGG are added by hand; BGG's come from a sync" }
+        db.transaction { collections.add(player, game) }
+    }
+
+    /** Takes a game that isn't on BGG out of [player]'s collection; whether it was there. */
+    suspend fun remove(player: PlayerId, game: BggId): Boolean = game.value < 0 && db.transaction { collections.remove(player, game) }
+
+    /** Stops any sync and deletes the games from BGG and the sync row: the player took their BGG account off. Games not on BGG stay. */
     suspend fun forget(player: PlayerId) {
         running.remove(player)?.job?.cancelAndJoin()
         db.transaction { collections.forget(player) }

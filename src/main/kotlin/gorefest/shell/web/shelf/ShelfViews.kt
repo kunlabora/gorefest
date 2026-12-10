@@ -176,6 +176,8 @@ data class UnlistedGameForm(
     val name: String = "", val minPlayers: String = "", val maxPlayers: String = "", val minutes: String = "", val problems: Set<Problem> = emptySet(),
     /** Editing (U29): the name of another game that already has the typed name. */
     val nameTakenBy: String? = null,
+    /** Adding to my collection (U30): the name BGG has for the typed one. */
+    val onBggAs: String? = null,
 )
 
 /** Every game on the shelf with a heart: any player can say which ones they really want to play. */

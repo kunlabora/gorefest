@@ -102,6 +102,15 @@ One line, about 60 characters, naming people where it helps:
 - Page: **Edit Kim's Castles**. "You added this game, so you can fix it. It changes for everyone, on every game day it's on." Same fields as adding; buttons **Save** · **Never mind**.
 - Name already used by another game: "There's already a game called “Moat”."
 
+## Games not on BGG in your collection (U30)
+
+- Collection page, first section: **Not on BGG**. "Games you own that BGG doesn't have, like a friend's own design. Syncing with BGG leaves them here." Then the games, and **Add a game that's not on BGG**. The BGG part below is headed **From BGG**.
+- Form: **Add a game that's not on BGG**. "It goes in your collection, and everyone can find it in search. Players and time help pick it for the right table." Buttons **Add it** · **Never mind**.
+- A name BGG has: "That's on BGG as Azul. Mark it as owned there, then sync."
+- Per game: **Remove** (read out "Remove Kim's Castles from your collection"), and **Edit game** for whoever added it.
+- Read out: "Added Kim's Castles to your collection", "Removed Kim's Castles from your collection".
+- Without a BGG link, under **From BGG**: "Link your BGG account to bring in the games you own there. **Link BGG**"
+
 ## Release notes (U24)
 
 - Footer: **Boardfest v2.4.1** links to the page.

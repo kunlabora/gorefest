@@ -145,11 +145,13 @@ class CollectionTest {
     }
 
     @Test
-    @Obligation("BGG-10")
-    fun `without a linked account the collection page sends you to link one`() {
+    @Obligation("BGG-38")
+    fun `without a linked account the collection page offers to link one where the BGG games would be`() {
         val other = kotlinx.coroutines.runBlocking { test.loggedIn("Other") }
         test.webTest(session = other) { client ->
-            client.get("/collection").headers["Location"] shouldBe "/bgg?returnTo=%2Fcollection"
+            val page = client.get("/collection").page()
+            page.one("#collection a[href=/bgg?returnTo=%2Fcollection]").text() shouldBe "Link BGG"
+            page.select("#collection button[hx-post=/collection/sync]").size shouldBe 0
         }
     }
 

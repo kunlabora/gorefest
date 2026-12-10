@@ -107,7 +107,9 @@ private suspend fun RoutingContext.myUnlistedGame(app: App, me: CurrentPlayer): 
     call.parameters["game"]?.toIntOrNull()?.let { app.catalog[BggId(it)] }
         ?.takeIf { !it.onBgg && app.unlistedGames.addedBy(it.id) == me.id }
 
-private fun Parameters.unlistedGameForm() =
+/** The add or edit form's fields as typed. */
+fun Parameters.unlistedGameForm() =
     UnlistedGameForm(this["name"].orEmpty(), this["minPlayers"].orEmpty().trim(), this["maxPlayers"].orEmpty().trim(), this["minutes"].orEmpty().trim())
 
-private fun UnlistedGameForm.numbers() = listOf(minPlayers, maxPlayers, minutes).map { it.toIntOrNull() }
+/** The fewest and most players and the minutes, each null when it isn't a whole number. */
+fun UnlistedGameForm.numbers() = listOf(minPlayers, maxPlayers, minutes).map { it.toIntOrNull() }

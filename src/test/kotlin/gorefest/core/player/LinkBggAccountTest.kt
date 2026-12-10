@@ -48,7 +48,7 @@ class LinkBggAccountTest {
     }
 
     @Test
-    @Obligation("BGG-7")
+    @Obligation("BGG-37")
     fun `unlinking is recorded once, and does nothing without a link`() {
         UnlinkBggAccountDecider.given(BggAccountLinkedHashed(anna, "key-of-annaplays")).whenever(UnlinkBggAccount(anna)).thenEmits(BggAccountUnlinked(anna))
         UnlinkBggAccountDecider.given(BggAccountLinked(anna, "AnnaPlays")).whenever(UnlinkBggAccount(anna)).thenEmits(BggAccountUnlinked(anna))
@@ -57,7 +57,7 @@ class LinkBggAccountTest {
     }
 
     @Test
-    @Obligation("BGG-7")
+    @Obligation("BGG-37")
     fun `after unlinking, the player can link another`() {
         LinkBggAccountDecider
             .given(BggAccountLinkedHashed(anna, "key-of-annaplays"), BggAccountUnlinked(anna))

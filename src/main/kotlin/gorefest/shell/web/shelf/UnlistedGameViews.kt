@@ -36,7 +36,8 @@ fun TagConsumer<*>.unlistedGameForm(gameDay: GameDaySummary, form: UnlistedGameF
 /** The name, players and minutes of a game that isn't on BGG, for adding it (U28) and editing it (U29). */
 fun FlowContent.unlistedGameFields(form: UnlistedGameForm) {
     field("unlisted-name", "Name", error = form.problems.firstOrNull { it == Problem.NAME_MISSING || it == Problem.NAME_TOO_LONG }?.text()
-        ?: form.nameTakenBy?.let { "There's already a game called \u201c$it\u201d." }) {
+        ?: form.nameTakenBy?.let { "There's already a game called \u201c$it\u201d." }
+        ?: form.onBggAs?.let { "That's on BGG as $it. Mark it as owned there, then sync." }) {
         fieldInput("name") { required = true; maxLength = UnlistedGame.MAX_NAME_LENGTH.toString(); value = form.name }
     }
     val minBad = form.minPlayers.toIntOrNull()?.let { it in 1..UnlistedGame.MAX_PLAYERS } != true

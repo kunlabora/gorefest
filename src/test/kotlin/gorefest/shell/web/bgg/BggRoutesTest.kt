@@ -41,7 +41,7 @@ class BggRoutesTest {
         htmxPost("/bgg/username", parameters { append("username", name); append("returnTo", returnTo) })
 
     @Test
-    @Obligation("BGG-10")
+    @Obligation("BGG-38")
     fun `the home page suggests linking until it's done`() = test.webTest(session = kim) { client ->
         client.get("/").page().one("#bgg-nudge a").attr("href") shouldBe "/bgg?returnTo=%2F"
 
@@ -106,7 +106,7 @@ class BggRoutesTest {
     }
 
     @Test
-    @Obligation("BGG-7")
+    @Obligation("BGG-37")
     fun `unlinking forgets the account and the collection, and the player can link again`() = test.webTest(session = kim) { client ->
         client.link("KimPlays")
         kotlinx.coroutines.withTimeout(5000) { while (app.collectionSync.status(kimId) == null) kotlinx.coroutines.delay(20) }
@@ -118,7 +118,7 @@ class BggRoutesTest {
         app.collectionSync.collection(kimId).isEmpty() shouldBe true
         app.collectionSync.status(kimId) shouldBe null
         client.get("/bgg").page().select("input[name=username]").size shouldBe 1
-        client.get("/collection").headers["Location"] shouldBe "/bgg?returnTo=%2Fcollection"
+        client.get("/collection").page().one("#collection a[href=/bgg?returnTo=%2Fcollection]").text() shouldBe "Link BGG"
         client.link("OtherPlays").headers["HX-Redirect"] shouldBe "/collection?returnTo=%2Fgamedays%2Fnew"
     }
 
@@ -145,7 +145,7 @@ class BggRoutesTest {
     }
 
     @Test
-    @Obligation("BGG-35", "BGG-7")
+    @Obligation("BGG-35", "BGG-37")
     fun `two players on one account each have their own collection, and one unlinking leaves the other's`() = test.webTest(session = kim) { client ->
         test.loggedIn("Bram", id = bram)
         app.commands.handle(LinkBggAccountDecider, LinkBggAccount(bram, "KimPlays", app.bggUsernameKey.of("KimPlays")))

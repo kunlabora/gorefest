@@ -62,6 +62,8 @@ What people bring to a game day, the games they really want to play, and asking 
 - **SH-46** Editing refuses the same values as adding, and a name another game already has (ignoring case and spacing), saying why next to the field and keeping what was typed.
 - **SH-43** Adding a game by the name of a game we know from BGG (ignoring case and spacing) brings that BGG game instead, and adding isn't offered while BGG isn't answering.
 - **SH-42** Only members can add a game from a game day's bring page, and not once the game day has ended or was cancelled.
+- **SH-47** On the collection page, any player, with a BGG link or without, can add a game that isn't on BGG, with the same form and refusals as on the bring page; it goes in their collection (an added game by that name is used rather than a second), and from then on it is theirs like any owned game: on their bring pages, on the ask screen for the same game day's players, to mark as one they can explain, and to propose on a date poll. A name BGG has is refused, saying to mark it as owned on BGG.
+- **SH-48** A game not on BGG stays in a player's collection through BGG syncs and unlinking until they remove it; removing takes it out of their collection only, not out of search or off any shelf. Only games not on BGG can be removed this way.
 
 ## Erasure
 

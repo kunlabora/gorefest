@@ -70,11 +70,15 @@ enum class SyncStatus { QUEUED, DONE, FAILED }
 
 data class CollectionSyncState(val username: String, val status: SyncStatus, val message: String?, val syncedAt: Instant?)
 
-/** Owned games per player, as last synced from BGG. */
+/**
+ * Owned games per player: the ones from BGG, as last synced, and the games not on BGG they added themselves (U30), which
+ * have ids below zero and which syncing and unlinking leave alone.
+ */
 class Collections {
+    /** The games from BGG become [games]; the games not on BGG stay. */
     context(tx: Tx)
     fun replace(player: PlayerId, games: Set<BggId>) {
-        tx.connection.prepareStatement("delete from collections where player_id = ?").use {
+        tx.connection.prepareStatement("delete from collections where player_id = ? and bgg_id > 0").use {
             it.setObject(1, player.value.toJavaUuid())
             it.executeUpdate()
         }
@@ -88,16 +92,37 @@ class Collections {
         }
     }
 
-    /** The collection and the sync state (which holds the username). */
+    /** The games from BGG and the sync state (which holds the username); the games not on BGG stay (U30). */
     context(tx: Tx)
     fun forget(player: PlayerId) {
-        listOf("collections", "collection_syncs").forEach { table ->
-            tx.connection.prepareStatement("delete from $table where player_id = ?").use {
-                it.setObject(1, player.value.toJavaUuid())
-                it.executeUpdate()
-            }
+        tx.connection.prepareStatement("delete from collections where player_id = ? and bgg_id > 0").use {
+            it.setObject(1, player.value.toJavaUuid())
+            it.executeUpdate()
+        }
+        tx.connection.prepareStatement("delete from collection_syncs where player_id = ?").use {
+            it.setObject(1, player.value.toJavaUuid())
+            it.executeUpdate()
         }
     }
+
+    /** Puts one game in the collection; already there changes nothing. */
+    context(tx: Tx)
+    fun add(player: PlayerId, game: BggId) {
+        tx.connection.prepareStatement("insert into collections (player_id, bgg_id) values (?, ?) on conflict do nothing").use {
+            it.setObject(1, player.value.toJavaUuid())
+            it.setInt(2, game.value)
+            it.executeUpdate()
+        }
+    }
+
+    /** Takes one game out of the collection; whether it was there. */
+    context(tx: Tx)
+    fun remove(player: PlayerId, game: BggId): Boolean =
+        tx.connection.prepareStatement("delete from collections where player_id = ? and bgg_id = ?").use {
+            it.setObject(1, player.value.toJavaUuid())
+            it.setInt(2, game.value)
+            it.executeUpdate() > 0
+        }
 
     context(tx: Tx)
     fun of(player: PlayerId): Set<BggId> =

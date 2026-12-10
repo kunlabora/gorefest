@@ -137,9 +137,9 @@ fun Route.shelfRoutes(app: App) {
     }
 }
 
-/** My collection (if linked), plus anything I brought that isn't in it (found by search). */
+/** My collection (its games not on BGG stay without a BGG link, U30), plus anything I brought that isn't in it (found by search). */
 private suspend fun bringList(app: App, gameDay: GameDaySummary, me: CurrentPlayer): List<BringRow> {
-    val owned = if (app.bggAccounts.isLinked(me.id)) app.collectionSync.collection(me.id) else emptySet()
+    val owned = app.collectionSync.collection(me.id)
     val shelf = app.shelves.of(gameDay.id)
     val ids = owned + shelf.filter { me.id in it.owners }.map { it.game }
     return ids.mapNotNull(app.catalog::get).sortedBy { it.name.lowercase() }.map { bringRow(it, shelf, me).copy(owned = it.id in owned) }

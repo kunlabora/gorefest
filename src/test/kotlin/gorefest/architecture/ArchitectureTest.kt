@@ -238,7 +238,6 @@ class ArchitectureTest {
 
         /** The only values pasted into SQL text, per file: fixed table names, placeholder shapes and constants, never input. */
         val SQL_FRAGMENTS = mapOf(
-            "Catalog" to setOf("\$table"), // from a fixed list of the player's tables
             "EventStore" to setOf("\$where", "\$APPEND_LOCK"), // "(type = any(?) and tags @> ?)" per item, and a constant
             "Repositories" to setOf("\$where"), // "id = ?" or "token_hash = ?", from the login attempts' own finders
         )
