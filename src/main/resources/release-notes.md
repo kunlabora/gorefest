@@ -5,6 +5,14 @@ Shown in the app at /release-notes. Newest first. The shape is strict (ReleaseNo
 "## <version> · <yyyy-mm-dd>", then "### New", "### Changed" or "### Fixed", each with "- " lines in players' words.
 -->
 
+## 2.8.0 · 2026-12-11
+
+### Changed
+
+- A new look: Gorefest is now dark amethyst and soft periwinkle, with cyan and mint highlights, in light and in dark.
+- A new app icon to match: a periwinkle die.
+- Invite previews in WhatsApp and Signal use the new colours.
+
 ## 2.7.0 · 2026-12-10
 
 ### New
