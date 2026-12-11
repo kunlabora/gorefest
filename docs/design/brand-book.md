@@ -1,6 +1,6 @@
 # Brand book
 
-A companion at the game table: playful, confident, a bit nerdy. Warm paper, charcoal ink, one loud chocolate-orange for "go", and dice. Everything is plain HTML and CSS classes (`gf-*`) on top of `tokens.css`, built for server-rendered htmx pages: no framework, no build step.
+A companion at the game table: playful, confident, a bit nerdy. Lavender paper, dark amethyst ink, soft periwinkle for "go", cyan and mint sparks, and dice. Everything is plain HTML and CSS classes (`gf-*`) on top of `tokens.css`, built for server-rendered htmx pages: no framework, no build step.
 
 ## Voice
 
@@ -14,14 +14,14 @@ A companion at the game table: playful, confident, a bit nerdy. Warm paper, char
 
 ## Colour
 
-The palette is five colours: `charcoal-brown`, `olive-bark`, `golden-bronze`, `light-yellow` and `chocolate`. Components never use them directly; they use the semantic tokens, which swap per theme.
+The palette is five colours: `dark-amethyst`, `soft-periwinkle`, `soft-cyan`, `light-green` and `muted-teal`. Components never use them directly; they use the semantic tokens, which swap per theme. Cyan, green and teal are too light to draw with on the light surface, so the light theme uses deepened versions of them (teal `#2f7d72`, green `#22773a`) and keeps the originals for tints; the dark theme uses them as they are.
 
 - Page on `surface`; cards, picks and inputs on `surface-raised`; wells (art letterbox, segmented track) on `surface-sunk`.
 - Text in `ink`; secondary text in `ink-muted`. Both are checked against all three surfaces and every `*-soft` tint in both themes.
-- **`brand` (chocolate) means "go"**: the primary button, the picked card, filled progress. At most one `brand` fill per screen besides progress. Text on it is always `on-brand` (near-black); white on chocolate is only 3.2:1.
-- `accent` (golden-bronze) is for marks only: stars, the "Both great" icon, the checked-chip tick. Never text on `surface`.
-- `olive` means *played / enjoyed*: reason icons, the bringing switch, "Played both" tags.
-- `danger` is an added red (the palette has none) so chocolate never has to mean "wrong". Every error pairs it with the alert icon and words.
+- **`brand` (soft periwinkle) means "go"**: the primary button, the picked card, filled progress. At most one `brand` fill per screen besides progress. Text on it is always `on-brand` (dark amethyst, 5.8:1); white on periwinkle is only 2.6:1.
+- `accent` (deepened teal in light, soft cyan in dark) is for marks only: stars, the "Both great" icon, the checked-tile tick. Never text on `surface`.
+- `olive` (deepened green in light, light green in dark; the token keeps its old name) means *played / enjoyed*: reason icons, the bringing switch, "Played both" tags.
+- `danger` is an added red (the palette has none) so periwinkle never has to mean "wrong". Every error pairs it with the alert icon and words.
 - Hairlines use `line`; anything you can operate has a `line-strong` border (≥ 3:1).
 - Focus is always `focus` (= `ink`): 3px solid, 2px offset.
 
@@ -71,13 +71,13 @@ BoardGameGeek thumbnails come in any ratio and quality. Always put them in `.gf-
 
 ## Iconography
 
-Our own 24px line set: 2px stroke, round caps and joins, drawn on a 24 grid (see the Icons group). Inline the SVG with `stroke="currentColor"` and class `gf-icon` so it takes the text colour; the uploaded files are single-ink `charcoal-brown`. Icons always sit next to a word, never alone, except in `.gf-iconbtn`, which then needs an `aria-label`.
+Our own 24px line set: 2px stroke, round caps and joins, drawn on a 24 grid (see the Icons group). Inline the SVG with `stroke="currentColor"` and class `gf-icon` so it takes the text colour; the uploaded files are single-ink `dark-amethyst`. Icons always sit next to a word, never alone, except in `.gf-iconbtn`, which then needs an `aria-label`.
 
 ## Accessibility
 
 - Real `<button>`, `<input>`, `<label>` everywhere; chips, tiles and segments are visually restyled native checkboxes and radios.
 - Selection is never colour-only: checked chips swap the avatar for a tick, segments get an ink border, tiles get a tick badge.
-- Every text pair meets 4.5:1 in both themes, and control borders and focus rings meet 3:1. The one exception is in the palette itself: `golden-bronze` is 3.0:1 on `light-yellow`, so it is never used for text there.
+- Every text pair meets 4.5:1 in both themes, and control borders and focus rings meet 3:1. The palette's light colours (cyan, green, teal) never carry text or marks on the light surface; their deepened versions do.
 - Hit targets are ≥ 44px; wizard picks are about half the screen each.
 
 ## Screens

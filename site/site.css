@@ -68,7 +68,7 @@ p, dl, dd, ol { margin: 0; }
 .demo-dot:hover::before { border-color: var(--ink); }
 
 .demo-phone { display: flex; justify-content: center; width: 100%; }
-.phone { position: relative; width: min(360px, 100%); height: min(700px, 82vh); min-height: 600px; border-radius: 40px; border: 9px solid #0e100d; box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-lift); overflow: hidden; background: var(--surface); font: 400 16px/24px var(--font-sans); }
+.phone { position: relative; width: min(360px, 100%); height: min(700px, 82vh); min-height: 600px; border-radius: 40px; border: 9px solid #0a030b; box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-lift); overflow: hidden; background: var(--surface); font: 400 16px/24px var(--font-sans); }
 .phone-screen, .phone-screen > .gf-screen { height: 100%; }
 .phone .gf-screen { min-height: 100%; max-width: none; padding-top: 14px; overflow: hidden; }
 .phone .gf-body { overflow: hidden; }
@@ -90,13 +90,13 @@ p, dl, dd, ol { margin: 0; }
 .idea__title { font-size: 24px; line-height: 30px; }
 .code { margin-top: var(--space-2); min-width: 0; }
 .code summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--brand-ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.code pre { margin: var(--space-2) 0 0; padding: var(--space-4); overflow-x: auto; border-radius: var(--radius-lg); background: #1e2119; color: #f3edc4; border: 2px solid #0e100d; font-size: 13px; line-height: 20px; tab-size: 4; }
+.code pre { margin: var(--space-2) 0 0; padding: var(--space-4); overflow-x: auto; border-radius: var(--radius-lg); background: #1d0a20; color: #ebe4f7; border: 2px solid #0a030b; font-size: 13px; line-height: 20px; tab-size: 4; }
 .code pre:focus-visible { outline-color: var(--brand); }
-.code .k { color: #f0a060; }
-.code .t { color: #c4b877; }
-.code .s { color: #a8d8b9; }
-.code .n { color: #f2c14e; }
-.code .c { color: #a8a58e; font-style: italic; }
+.code .k { color: #c4b2f2; }
+.code .t { color: #a9fff7; }
+.code .s { color: #94fbab; }
+.code .n { color: #ffc98a; }
+.code .c { color: #a596b8; font-style: italic; }
 
 .layers { margin-top: var(--space-3); width: min(100%, 360px); }
 .layers__shell { padding: var(--space-4) var(--space-5) var(--space-5); border-radius: var(--radius-lg); border: 2px dashed var(--line-strong); display: flex; flex-direction: column; gap: var(--space-2); }

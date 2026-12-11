@@ -179,7 +179,7 @@ object Icons {
         val file = Icons::class.java.getResource("/static/icons/$name.svg")?.readText()
             ?: error("No icon '$name' in docs/design/icons")
         file.trim()
-            .replace("stroke=\"#30362f\"", "stroke=\"currentColor\"")
+            .replace("stroke=\"#38023b\"", "stroke=\"currentColor\"")
             .replaceFirst("<svg ", "<svg class=\"gf-icon\" aria-hidden=\"true\" ")
     }
 }

@@ -20,28 +20,28 @@ data class InvitePreview(val host: String, val title: String, val date: String, 
  * with Java2D, so it needs no browser. Uses the JVM's logical fonts; the server needs fontconfig.
  */
 object OgImage {
-    private val lightYellow = Color(0xfffbdb)
-    private val charcoal = Color(0x30362f)
-    private val olive = Color(0x625834)
-    private val bronze = Color(0xa59132)
-    private val chocolate = Color(0xda7422)
-    private val onBrand = Color(0x1e2119)
+    private val paper = Color(0xf7f4fd)
+    private val amethyst = Color(0x38023b)
+    private val muted = Color(0x5e4a6e)
+    private val periwinkle = Color(0xa288e3)
+    private val cyan = Color(0xa9fff7)
+    private val green = Color(0x94fbab)
 
     fun png(preview: InvitePreview): ByteArray {
         val image = BufferedImage(1200, 630, BufferedImage.TYPE_INT_RGB)
         val g = image.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
-        g.color = lightYellow
+        g.color = paper
         g.fillRect(0, 0, 1200, 630)
         dice(g)
 
         var y = 72 + 30
-        g.color = olive
+        g.color = muted
         g.font = Font(Font.SANS_SERIF, Font.BOLD, 30)
         g.drawString("${preview.host} invites you", 72, y)
 
-        g.color = charcoal
+        g.color = amethyst
         val titleLines = fit(g, preview.title, maxWidth = 620, sizes = listOf(120, 96, 80, 64), maxLines = 2)
         y += 24
         titleLines.second.forEach { line ->
@@ -57,11 +57,11 @@ object OgImage {
         val chip = "${preview.shelf} ${if (preview.shelf == 1) "game" else "games"}"
         val chipWidth = g.fontMetrics.stringWidth(chip) + 24
         val baseline = 630 - 72 - 8
-        g.color = chocolate
+        g.color = periwinkle
         g.fill(RoundRectangle2D.Double(72.0, (baseline - 34).toDouble(), chipWidth.toDouble(), 46.0, 20.0, 20.0))
-        g.color = onBrand
+        g.color = amethyst
         g.drawString(chip, 84, baseline)
-        g.color = charcoal
+        g.color = amethyst
         g.drawString(" on the shelf · ${preview.going} going", 72 + chipWidth, baseline)
 
         g.dispose()
@@ -70,18 +70,18 @@ object OgImage {
 
     /** Three tumbling dice on the right, like the mockup. */
     private fun dice(g: Graphics2D) {
-        data class Die(val x: Int, val y: Int, val size: Int, val angle: Double, val fill: Color, val pips: Int)
+        data class Die(val x: Int, val y: Int, val size: Int, val angle: Double, val fill: Color, val pips: Int, val pip: Color = amethyst)
         listOf(
-            Die(820, 70, 230, -0.2, chocolate, 5),
-            Die(930, 330, 200, 0.25, olive, 3),
-            Die(720, 380, 150, 0.1, charcoal, 2),
-            Die(1080, 60, 120, 0.35, bronze, 1),
+            Die(820, 70, 230, -0.2, periwinkle, 5),
+            Die(930, 330, 200, 0.25, green, 3),
+            Die(720, 380, 150, 0.1, amethyst, 2, pip = paper),
+            Die(1080, 60, 120, 0.35, cyan, 1),
         ).forEach { d ->
             val t = g.transform
             g.rotate(d.angle, d.x + d.size / 2.0, d.y + d.size / 2.0)
             g.color = d.fill
             g.fill(RoundRectangle2D.Double(d.x.toDouble(), d.y.toDouble(), d.size.toDouble(), d.size.toDouble(), d.size * 0.22, d.size * 0.22))
-            g.color = lightYellow
+            g.color = d.pip
             g.stroke = BasicStroke(1f)
             val r = d.size / 12
             val c = d.size / 2

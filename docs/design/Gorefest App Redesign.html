@@ -13,9 +13,9 @@
    The mockups use the real tokens (css/tokens.css) and the real box art; their layout reacts to the
    frame's own width (container queries), so the desktop and phone views are one markup.
    ===================================================================== */
-:root { --page: var(--surface-sunk); --frame: #30362f; --frame-ink: #c9c19a; --good: #3f6b2f; --annot: #c42b6a; }
-:root[data-theme="dark"] { --page: #111410; --frame: #000; --frame-ink: #8a9387; --good: #a9cf8f; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #111410; --frame: #000; --frame-ink: #8a9387; --good: #a9cf8f; } }
+:root { --page: var(--surface-sunk); --frame: #38023b; --frame-ink: #c9b8e8; --good: #22773a; --annot: #c42b6a; }
+:root[data-theme="dark"] { --page: #0f0410; --frame: #000; --frame-ink: #82aba1; --good: #94fbab; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #0f0410; --frame: #000; --frame-ink: #82aba1; --good: #94fbab; } }
 
 * , *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.55 var(--font-sans); padding: 0 16px 80px; }
@@ -107,7 +107,7 @@ code { font: 600 .88em/1 ui-monospace, "SF Mono", Menlo, monospace; background: 
 .m .hero__copy > * { max-width: 100%; }
 .m .grow { flex: 1; }
 .m .footer { max-width: 1080px; width: 100%; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 16px 24px; }
-.m .bgg { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 6px; background: var(--light-yellow); color: #3f3a8a; font: 800 12px/1 var(--font-display); border: 1px solid #d9d2a6; }
+.m .bgg { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 6px; background: #ffffff; color: #3f3a8a; font: 800 12px/1 var(--font-display); border: 1px solid #d9d2a6; }
 .m .bgg b { color: #ff5100; }
 .m .ver { font-size: 12px; color: var(--ink-muted); }
 
