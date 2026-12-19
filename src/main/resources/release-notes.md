@@ -5,6 +5,14 @@ Shown in the app at /release-notes. Newest first. The shape is strict (ReleaseNo
 "## <version> · <yyyy-mm-dd>", then "### New", "### Changed" or "### Fixed", each with "- " lines in players' words.
 -->
 
+## 2.9.0 · 2026-12-19
+
+### New
+
+- Logging a play now starts with who played, and you can add people without an account (up to 6) to the table.
+- Picking a game counts people without an account too, so the suggestions fit everyone at the table.
+- What was played, on the game day and in the summary mail, says how many played without an account.
+
 ## 2.8.0 · 2026-12-11
 
 ### Changed
