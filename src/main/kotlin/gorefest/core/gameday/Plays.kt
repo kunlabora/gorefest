@@ -38,6 +38,9 @@ data class PlayKey(val gameDay: GameDayId, val game: BggId, val loggedBy: Player
 val PlayLogged.key get() = PlayKey(gameDay, game, loggedBy, at)
 val PlayRemoved.key get() = PlayKey(gameDay, game, loggedBy, loggedAt)
 
+/** The most people without an account one play can name (U31). */
+const val MAX_GUESTS = 20
+
 object LogPlayDecider : Decider<PlayLogged, LogPlayDecider.State, PlayLogged> {
     data class State(val date: LocalDate? = null, val zone: ZoneId = ZoneId.of("UTC"), val open: Boolean = false, val cancelled: Boolean = false, val joined: Set<PlayerId> = emptySet())
 
@@ -65,6 +68,7 @@ object LogPlayDecider : Decider<PlayLogged, LogPlayDecider.State, PlayLogged> {
         command.players.isEmpty() -> Rejected(Rejection.NobodyPlayed)
         !state.joined.containsAll(command.players) -> Rejected(Rejection.PlayersNotAtGameDay)
         command.minutes !in 5..720 -> Rejected(Rejection.ImplausibleDuration)
+        command.guests !in 0..MAX_GUESTS -> Rejected(Rejection.TooManyGuests)
         else -> Accepted(command.copy(players = command.players.distinct()))
     }
 }
@@ -141,7 +145,7 @@ object Plays : Projection<GameDayPlays> {
 fun groupSpeed(logs: List<PlayLogged>, games: (BggId) -> Game?, table: Collection<PlayerId>): Double {
     val ratios = logs.filter { log -> log.players.count { it in table } * 2 >= table.size }.mapNotNull { log ->
         // A game without a playtime has no box time to compare with.
-        games(log.game)?.takeIf(Matcher::hasPlaytime)?.let { log.minutes.toDouble() / Matcher.estimatedMinutes(it, log.players.size) }
+        games(log.game)?.takeIf(Matcher::hasPlaytime)?.let { log.minutes.toDouble() / Matcher.estimatedMinutes(it, log.tableSize) }
     }.sorted()
     if (ratios.isEmpty()) return 1.0
     val median = if (ratios.size % 2 == 1) ratios[ratios.size / 2] else (ratios[ratios.size / 2 - 1] + ratios[ratios.size / 2]) / 2

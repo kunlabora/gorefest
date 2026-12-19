@@ -9,10 +9,16 @@ import gorefest.shell.web.components.*
 import io.ktor.http.Parameters
 import kotlinx.html.*
 
+/** How many played without an account (U31): a count, never a name. */
+private val GUESTS = (0..6).map(Int::toString)
+
+/** What the guests choice is called for screen readers. */
+private const val GUESTS_LEGEND = "Players without an account"
+
 /** Duration options: label to minutes. */
 val DURATIONS = listOf("15m" to 15, "30m" to 30, "45m" to 45, "1h" to 60, "90m" to 90, "2h" to 120, "3h+" to 180)
 
-/** Step 1 of a checkpoint: what, who, how long. */
+/** Step 1 of a checkpoint: who, what, how long. */
 /** [offShelf]: games among [games] that aren't on the shelf (a removed play's), which the search leaves out like the shelf's. */
 data class LogFormView(val gameDay: GameDaySummary, val games: List<Game>, val names: Map<PlayerId, String>, val offShelf: List<BggId> = emptyList())
 
@@ -35,7 +41,7 @@ private data class LogSummary(val game: String?, val players: Int, val duration:
 const val JUST_YOU = "Just you? Tick who else played."
 
 /** Said under the summary when fewer are ticked than the game needs; the form hands it to forms.js, which fills it in too. */
-private const val TOO_FEW = "{game} needs at least {min} players. Tick who else played, or log it as it is if someone without an account joined in."
+private const val TOO_FEW = "{game} needs at least {min} players. Tick who else played, or add those without an account."
 
 /** Said under the summary when fewer are ticked than [game] needs. */
 fun tooFew(game: String, minPlayers: Int) = TOO_FEW.replace("{game}", game).replace("{min}", minPlayers.toString())
@@ -49,9 +55,10 @@ private fun durationText(label: String): String {
 
 private fun logSummary(view: LogFormView, values: Parameters): LogSummary {
     val chosen = values["game"] ?: view.games.firstOrNull()?.id?.toString()
-    val players = values.getAll("players")?.size ?: 1
+    val ticked = values.getAll("players")?.size ?: 1
+    val guests = values["guests"]?.toIntOrNull() ?: 0
     val game = view.games.firstOrNull { it.id.toString() == chosen }
-    return LogSummary(game?.name, players, values["duration"] ?: "45m", alone = players == 1 && view.gameDay.players.size > 1, minPlayers = game?.minPlayers ?: 1)
+    return LogSummary(game?.name, ticked + guests, values["duration"] ?: "45m", alone = ticked == 1 && guests == 0 && view.gameDay.players.size > 1, minPlayers = game?.minPlayers ?: 1)
 }
 
 /**
@@ -102,7 +109,15 @@ fun TagConsumer<*>.logForm(view: LogFormView, me: CurrentPlayer, values: Paramet
         if (error != null) errorNotice(error)
         values["again"]?.let { hiddenInput("again", it) }
         stepper("gf-stepper--sections") {
-            formStep(1, "The game") {
+            formStep(1, "Who played?") {
+                val chosen = values.getAll("players")?.toSet() ?: setOf(me.id.toString())
+                playerChips(view.gameDay.players, view.names, checked = { it.toString() in chosen })
+                div("gf-log__guests") {
+                    heading(Level.H3, "gf-log__sub") { +"Anyone without an account?" }
+                    segmented("guests", GUESTS_LEGEND, GUESTS, checked = values["guests"]?.takeIf { it in GUESTS } ?: "0", idPrefix = "guests")
+                }
+            }
+            formStep(2, "The game") {
                 if (view.games.isEmpty()) p("gf-muted") { +"Nothing on the shelf yet. Search for the game you played." }
                 val chosenGame = values["game"] ?: view.games.firstOrNull()?.id?.toString()
                 gameTiles("Which game did you play?", "game") { view.games.forEach { gameTileChoice(it, checked = it.id.toString() == chosenGame) } }
@@ -114,10 +129,6 @@ fun TagConsumer<*>.logForm(view: LogFormView, me: CurrentPlayer, values: Paramet
                     }
                     consumer.logSearchResults(emptyList(), bggUnavailable = false)
                 }
-            }
-            formStep(2, "Who played?") {
-                val chosen = values.getAll("players")?.toSet() ?: setOf(me.id.toString())
-                playerChips(view.gameDay.players, view.names, checked = { it.toString() in chosen })
             }
             formStep(3, "Roughly how long?") {
                 segmented("duration", "Duration", DURATIONS.map { it.first }, checked = values["duration"] ?: "45m")

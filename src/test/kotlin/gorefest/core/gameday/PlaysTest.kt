@@ -48,6 +48,26 @@ class PlaysTest {
     }
 
     @Test
+    @Obligation("PL-25")
+    fun `a play counts those without an account, but a joined player still has to be at the table`() {
+        val withGuests = { n: Int -> log(45, listOf(anna)).copy(guests = n) }
+        LogPlayDecider.given(*joined).whenever(withGuests(3)).thenEmits(withGuests(3))
+        LogPlayDecider.given(*joined).whenever(withGuests(MAX_GUESTS)).thenEmits(withGuests(MAX_GUESTS))
+        LogPlayDecider.given(*joined).whenever(withGuests(MAX_GUESTS + 1)).thenRejects(Rejection.TooManyGuests)
+        LogPlayDecider.given(*joined).whenever(withGuests(-1)).thenRejects(Rejection.TooManyGuests)
+        LogPlayDecider.given(*joined).whenever(log(45, emptyList()).copy(guests = 2)).thenRejects(Rejection.NobodyPlayed)
+    }
+
+    @Test
+    @Obligation("PL-26")
+    fun `group speed counts those without an account at the table`() {
+        val games = DevCatalog.games.associateBy { it.id }::get
+        fun speed(atTable: Int) = (60.0 / gorefest.core.matching.Matcher.estimatedMinutes(azul, atTable)).coerceIn(0.6, 1.8)
+        groupSpeed(listOf(log(60)), games, listOf(anna, bram)) shouldBe speed(2)
+        groupSpeed(listOf(log(60).copy(guests = 2)), games, listOf(anna, bram)) shouldBe speed(4)
+    }
+
+    @Test
     @Obligation("PL-4")
     fun `a play can still be logged after the game day ended`() {
         LogPlayDecider.given(*joined, GameDayEnded(gorefest7)).whenever(log(45)).thenEmits(log(45))

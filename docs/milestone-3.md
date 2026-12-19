@@ -36,6 +36,12 @@ Decisions (2026-10-30): split into four stories; a contrast pair that fails is f
 | U29 | [Edit a game you added](requests/u29-edit-a-game-you-added.md)           | ✅     | U28        | 2026-12-10 | 2026-12-10 | 2026-12-10 |
 | U30 | [Add a game that's not on BGG to your collection](requests/u30-add-a-game-to-your-collection.md) | ✅ | U28 | 2026-12-10 | 2026-12-10 | 2026-12-10 |
 
+## Feedback, 2026-12-19
+
+| #   | Story                                                                    | Status | Depends on | Arrived    | Started    | Done |
+|-----|--------------------------------------------------------------------------|--------|------------|------------|------------|------|
+| U31 | [Log a play: who first, and people without an account](requests/u31-play-log-who-first-and-guests.md) | ✅ | | 2026-12-19 | 2026-12-19 | 2026-12-19 |
+
 ## Mail and notifications, 2026-11-20
 
 | #   | Story                                                                         | Status | Depends on | Arrived    | Started | Done |

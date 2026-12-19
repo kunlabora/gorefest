@@ -221,8 +221,13 @@ data class PlayLogged(
     val minutes: Int,
     val loggedBy: PlayerId,
     @Serializable(with = InstantSerializer::class) val at: Instant,
+    /** How many played without an account (U31): a count only, never who. */
+    val guests: Int = 0,
 ) : Event {
     override val tags get() = setOf(Tags.gameDay(gameDay), Tags.game(game)) + players.map(Tags::player)
+
+    /** Everyone at the table, with an account or not. */
+    val tableSize: Int get() = players.size + guests
 }
 
 /**

@@ -32,6 +32,15 @@ class RecapTest {
     }
 
     @Test
+    @Obligation("PL-26")
+    fun `a line counts those who played without an account`() {
+        val recap = Recap.of(listOf(play(azul, 40, listOf(anna)).copy(guests = 2)), gameName = { "Azul" }, playerName = { "Anna" })
+
+        recap.lines.single().who shouldBe "Anna + 2 without an account"
+        Recap.of(listOf(play(azul, 40, listOf(anna, bram))), gameName = { "Azul" }, playerName = { if (it == anna) "Anna" else "Bram" }).lines.single().who shouldBe "Anna, Bram"
+    }
+
+    @Test
     @Obligation("GD-32")
     fun `unknown games and players get a stand-in name`() {
         val recap = Recap.of(listOf(play(unknown, 30, listOf(bram))), gameName = { null }, playerName = { null })

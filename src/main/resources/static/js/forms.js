@@ -18,12 +18,14 @@ function gorefestPreviewDate(d) {
 function gorefestLogSummary(form) {
   const g = form.querySelector("input[name=game]:checked");
   const name = g ? g.closest("label").querySelector(".gf-tile__name").textContent : "";
-  const n = form.querySelectorAll("input[name=players]:checked").length;
+  const ticked = form.querySelectorAll("input[name=players]:checked").length;
+  const guests = parseInt((form.querySelector("input[name=guests]:checked") || {}).value || "0", 10);
+  const n = ticked + guests;
   const d = (form.querySelector("input[name=duration]:checked") || {}).value || "";
   const m = /^(\d+)(m|h)(\+)?$/.exec(d);
   const time = !m ? "no time chosen" : m[2] === "h" ? (m[3] ? m[1] + " h or more" : "about " + m[1] + " h") : "about " + m[1] + " min";
   const who = n + (n === 1 ? " player" : " players");
-  const alone = n === 1 && form.querySelectorAll("input[name=players]").length > 1;
+  const alone = ticked === 1 && guests === 0 && form.querySelectorAll("input[name=players]").length > 1;
   const min = g ? parseInt(g.dataset.minPlayers || "1", 10) : 1;
   const check = name && n < min
     ? form.dataset.tooFew.replace("{game}", name).replace("{min}", String(min))

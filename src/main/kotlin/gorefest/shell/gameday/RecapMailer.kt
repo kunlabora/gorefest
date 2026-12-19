@@ -52,7 +52,7 @@ class RecapMailer(
         val body = if (recap.lines.isEmpty()) {
             "Nobody logged a game this time. Log what you play at the checkpoints and the suggestions get better every game day."
         } else {
-            val lines = recap.lines.joinToString("\n") { "- ${it.game}: ${it.players.joinToString(", ")} · ${it.minutes} min" }
+            val lines = recap.lines.joinToString("\n") { "- ${it.game}: ${it.who} · ${it.minutes} min" }
             "What you played:\n\n$lines\n\n${recap.games} ${if (recap.games == 1) "game" else "games"}, ${recap.minutes} minutes at the table."
         }
         return "$hi$title is over. $body\n\nThanks for coming. See you at the next one.\n${config.baseUrl}/gamedays/$id"

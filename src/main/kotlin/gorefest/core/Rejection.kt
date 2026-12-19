@@ -62,6 +62,7 @@ sealed interface Rejection {
     data object NotYourPlay : Rejection
     data object PlayersNotAtGameDay : Rejection
     data object ImplausibleDuration : Rejection
+    data object TooManyGuests : Rejection
     data object SameGameTwice : Rejection
 
     /** The player linked another BGG account already. */

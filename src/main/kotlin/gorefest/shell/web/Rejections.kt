@@ -38,6 +38,7 @@ fun Rejection.message(): String = when (this) {
     Rejection.NotYourPlay -> "Only whoever logged it, or played it, can remove a play"
     Rejection.PlayersNotAtGameDay -> "Only players at this game day can be in a log"
     Rejection.ImplausibleDuration -> "That doesn't look like a real duration"
+    Rejection.TooManyGuests -> "That's more people without an account than one table holds"
     Rejection.SameGameTwice -> "Compare two different games"
     Rejection.AlreadyLinked -> "You've already linked a BGG account"
     Rejection.NoSuchPlayer -> "No such player"

@@ -11,6 +11,7 @@ import gorefest.core.eventsourcing.Decision
 import gorefest.core.game.Game
 import gorefest.core.gameday.GameDaySummary
 import gorefest.core.gameday.LogPlayDecider
+import gorefest.core.gameday.MAX_GUESTS
 import gorefest.core.gameday.PlayKey
 import gorefest.core.gameday.RemovePlay
 import gorefest.core.gameday.RemovePlayDecider
@@ -93,13 +94,14 @@ fun Route.checkpointRoutes(app: App) {
             val game = form["game"]?.toIntOrNull()?.let(::BggId)?.let(app.catalog::get)
             val players = form.getAll("players").orEmpty().mapNotNull { runCatching { PlayerId(Uuid.parse(it)) }.getOrNull() }
             val minutes = DURATIONS.firstOrNull { it.first == form["duration"] }?.second ?: 0
+            val guests = form["guests"]?.toIntOrNull() ?: 0
             val view = logFormView(app, gameDay, game)
             if (game == null) return@authenticated respondFragment { logForm(view, me, form, "Pick the game you played") }
-            val log = PlayLogged(gameDay.id, game.id, players, minutes, me.id, app.clock.instant())
+            val log = PlayLogged(gameDay.id, game.id, players, minutes, me.id, app.clock.instant(), guests)
             when (val decision = app.commands.handle(LogPlayDecider, log)) {
                 // Logging the same game again, by whoever was asked about it the first time, asks nothing more (U23).
                 is Decision.Accepted -> if (form["again"] == game.id.toString()) redirect(tableLink(gameDay, form.playersAt(gameDay)))
-                else redirect("/gamedays/${gameDay.id}/log/compare?game=${game.id}&minutes=$minutes&${players.joinToString("&") { "players=$it" }}")
+                else redirect("/gamedays/${gameDay.id}/log/compare?game=${game.id}&minutes=$minutes&guests=$guests&${players.joinToString("&") { "players=$it" }}")
                 is Decision.Rejected -> respondFragment { logForm(view, me, form, decision.reason.message()) }
             }
         }
@@ -112,13 +114,14 @@ fun Route.checkpointRoutes(app: App) {
             val game = call.parameters["game"]?.toIntOrNull()?.let(::BggId)?.let(app.catalog::get) ?: return@authenticated redirect("/gamedays/${gameDay.id}")
             val players = call.parameters.playersAt(gameDay)
             val minutes = call.parameters["minutes"]?.toIntOrNull()?.takeIf { it in 0..MAX_MINUTES } ?: 0
+            val guests = call.parameters.guests
             val tableLink = tableLink(gameDay, players)
             // "Which did you enjoy more?" is about your own play: logging someone else's table asks nothing.
             if (me.id !in players) return@authenticated redirect(tableLink)
             val player = PlayerGames(app.tastes.of(me.id), app.collectionSync.collection(me.id))
             val candidates = (player.history.played.filterValues { it }.keys + player.owned + player.history.comparedGames).mapNotNull(app.catalog::get)
             val other = app.wizard.partner(player, game.id, candidates, app.clock.instant()) ?: return@authenticated redirect(tableLink)
-            call.respondHtml { logComparePage(LogCompareView(gameDay, game, other, players.size, minutes.toString(), tableLink), me) }
+            call.respondHtml { logComparePage(LogCompareView(gameDay, game, other, players.size + guests, minutes.toString(), tableLink), me) }
         }
     }
 
@@ -163,7 +166,7 @@ fun Route.checkpointRoutes(app: App) {
                     val asked = me.id == play.loggedBy && me.id in play.players
                     redirect(
                         "/gamedays/${gameDay.id}/log?removed=true&game=${play.game}&duration=${duration.urlEncoded()}&" +
-                            (if (asked) "again=${play.game}&" else "") + play.players.joinToString("&") { "players=$it" },
+                            (if (asked) "again=${play.game}&" else "") + (if (play.guests > 0) "guests=${play.guests}&" else "") + play.players.joinToString("&") { "players=$it" },
                     )
                 }
             }
@@ -172,6 +175,9 @@ fun Route.checkpointRoutes(app: App) {
 
     watchedRoutes(app)
 }
+
+/** How many played without an account, as [this] says (U31); 0 for anything that isn't a sane count. */
+private val Parameters.guests get() = get("guests")?.toIntOrNull()?.takeIf { it in 0..MAX_GUESTS } ?: 0
 
 /** The players named in [this] who are at [gameDay], each once. */
 private fun Parameters.playersAt(gameDay: GameDaySummary) = getAll("players").orEmpty().mapNotNull { runCatching { PlayerId(Uuid.parse(it)) }.getOrNull() }.filter { it in gameDay.players }.distinct()
@@ -197,13 +203,17 @@ else "/gamedays/${gameDay.id}/table?" + players.joinToString("&") { "players=${i
  */
 private fun RoutingContext.logValues(app: App, gameDay: GameDaySummary, me: CurrentPlayer, game: Game?): Parameters {
     val asked = call.parameters.playersAt(gameDay)
-    val lastTable = app.plays.on(gameDay.id).lastOrNull { me.id in it.players }?.players?.filter { it in gameDay.players }
+    val lastPlay = app.plays.on(gameDay.id).lastOrNull { me.id in it.players }
+    val lastTable = lastPlay?.players?.filter { it in gameDay.players }
     val players = asked.ifEmpty { lastTable.orEmpty() }
+    // Those without an account come with the table they sat at: the one asked for, else my last.
+    val guests = if (asked.isNotEmpty()) call.parameters.guests else lastPlay?.guests ?: 0
     val duration = call.parameters["duration"]?.takeIf { d -> DURATIONS.any { it.first == d } }
     return Parameters.build {
         if (game != null) append("game", game.id.toString())
         if (players.isNotEmpty()) appendAll("players", players.map { it.toString() })
         if (duration != null) append("duration", duration)
+        if (guests > 0) append("guests", guests.toString())
         call.parameters["again"]?.takeIf { game != null && it == game.id.toString() }?.let { append("again", it) }
     }
 }

@@ -652,7 +652,8 @@ a.gf-wordmark { text-decoration: none; border-radius: var(--radius-sm); }
 .gf-log__head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 22px; }
 .gf-log { display: grid; gap: var(--space-5); align-items: start; }
 .gf-log__sub { margin: 0; font: 700 15px/20px var(--font-sans); color: var(--ink-muted); }
-.gf-log__search { display: grid; gap: 10px; }
+.gf-log__search, .gf-log__guests { display: grid; gap: 10px; }
+.gf-log__guests { margin-top: 14px; }
 /* As many as fit, but wide enough for "Carcassonne" on one line. */
 .gf-log .gf-tiles { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
 .gf-log__summary { display: none; }

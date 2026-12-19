@@ -12,15 +12,17 @@ The play log, the checkpoint question after a play, and telling what you watched
 - **PL-4** After the game day ended, a forgotten play can still be logged; a cancelled game day takes no plays.
 - **PL-5** A play never names someone who was erased, and a player without a name shows as "Someone" in what was played.
 - ~~**PL-6** The log form offers the shelf's games, has me ticked at the table and a duration picked, and a game that isn't on the shelf can be found by search, without repeating the shelf's games.~~ Replaced by PL-19 (U23).
-- **PL-7** The log page walks through three steps (the game, who played, how long) with a summary of what will be logged, also in the phone dock.
+- **PL-7** The log page walks through three steps (who played, the game, how long; who played comes first since U31) with a summary of what will be logged, also in the phone dock.
 - **PL-8** On the day, the hub's checkpoint asks what you played once you have a taste, and otherwise offers the taste round first with the log one tap away; the "Played today" section keeps a link to the log.
 - **PL-9** The game day hub lists what was played, with who played and for how long.
 - **PL-10** A logged play marks the game played for everyone at the table.
 - **PL-11** Logged plays teach how fast the group plays: the median ratio to the box time over plays with mostly the same table, kept within bounds, where games without a playtime don't count.
 
 - **PL-19** The log form offers the shelf's games and a duration picked, and a game that isn't on the shelf can be found by search, without repeating the shelf's games. Each suggestion links to it ("We played this") with that game and that table filled in; from the hub it starts with the table of my last play on this game day, else just me; nobody outside the game day is ever ticked.
-- **PL-20** With fewer players ticked than the chosen game needs, the log form says so, naming the minimum ("Azul needs at least 2 players. Tick who else played, or log it as it is if someone without an account joined in."); the play still logs as it is, because someone without an account can't be ticked.
+- **PL-20** With fewer players ticked than the chosen game needs, the log form says so, naming the minimum ("Azul needs at least 2 players. Tick who else played, or add those without an account."), counting those without an account (U31); the play still logs as it is.
 - **PL-21** With just me ticked on a game day with others, the summary and the phone dock ask "Just you?"; the play still logs as it is.
+- **PL-25** The log form counts people who played without an account (0 to 6, a number, never a name): they count at the table in the summary and the dock, the log keeps how many, and the next log starts with them; a play still needs at least one ticked player, and an implausible count is refused ("That's more people without an account than one table holds").
+- **PL-26** Those without an account show in what was played ("Kim + 2 without an account") on the hub and in the recap, count at the table for the group's speed, and come back to the form when their play is removed.
 
 ## Putting a play right
 

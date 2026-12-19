@@ -38,6 +38,7 @@ class RejectionsTest {
             Rejection.NotYourPlay to "Only whoever logged it, or played it, can remove a play",
             Rejection.PlayersNotAtGameDay to "Only players at this game day can be in a log",
             Rejection.ImplausibleDuration to "That doesn't look like a real duration",
+            Rejection.TooManyGuests to "That's more people without an account than one table holds",
             Rejection.SameGameTwice to "Compare two different games",
             Rejection.AlreadyLinked to "You've already linked a BGG account",
             Rejection.NoSuchDatePoll to "No such date poll",

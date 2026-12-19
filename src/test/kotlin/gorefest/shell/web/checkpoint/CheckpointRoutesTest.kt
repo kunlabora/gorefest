@@ -109,7 +109,7 @@ class CheckpointRoutesTest {
         val page = client.get(log).page()
 
         page.one(".gf-nav a[aria-current=page]").text() shouldBe "Game days"
-        page.select("#log-form .gf-stepper__item .gf-stepper__title").map { it.text() } shouldBe listOf("The game", "Who played?", "Roughly how long?")
+        page.select("#log-form .gf-stepper__item .gf-stepper__title").map { it.text() } shouldBe listOf("Who played?", "The game", "Roughly how long?")
         val summary = page.one("#log-form .gf-log__summary")
         summary.one("[data-log=game]").text() shouldBe "Azul"
         summary.one("[data-log=about]").text() shouldBe "1 player · about 45 min"
@@ -490,6 +490,50 @@ class CheckpointRoutesTest {
         val logged = client.htmxPost(log, parameters { append("game", cascadia.toString()); append("players", kimId.toString()); append("duration", "45m") })
         logged.headers["HX-Redirect"]!! shouldStartWith "$log/compare"
         app.plays.on(gorefest7).single().players shouldBe listOf(kimId)
+    }
+
+    @Test
+    @Obligation("PL-25")
+    fun `those without an account are counted at the table, in the summary and the log`() = test.webTest(session = kim) { client ->
+        val page = client.get("$log?game=$azul&players=$kimId&guests=2").page()
+        page.select("#log-form input[name=guests]").map { it.`val`() } shouldBe (0..6).map(Int::toString)
+        page.one("#log-form input[name=guests][checked]").`val`() shouldBe "2"
+        page.one("#log-form [data-log=about]").text() shouldBe "3 players · about 45 min"
+        // Not "Just you?", and Azul's two are there.
+        page.one("#log-form [data-log=check]").hasAttr("hidden") shouldBe true
+        client.get("/static/js/forms.js").bodyAsText() shouldContain "input[name=guests]:checked"
+
+        val logged = client.htmxPost(log, parameters {
+            append("game", azul.toString()); append("players", kimId.toString()); append("guests", "2"); append("duration", "45m")
+        })
+        logged.headers["HX-Redirect"]!! shouldContain "guests=2"
+        app.plays.on(gorefest7).single().guests shouldBe 2
+
+        // The next log starts with that table again, those without an account included.
+        client.get(log).page().one("#log-form input[name=guests][checked]").`val`() shouldBe "2"
+    }
+
+    @Test
+    @Obligation("PL-25")
+    fun `too many without an account is refused with the form kept`() = test.webTest(session = kim) { client ->
+        val form = client.htmxPost(log, parameters {
+            append("game", azul.toString()); append("players", kimId.toString()); append("guests", "99"); append("duration", "45m")
+        }).fragment()
+
+        form.one("[role=alert]").text() shouldBe "That's more people without an account than one table holds"
+        app.plays.on(gorefest7).shouldBeEmpty()
+    }
+
+    @Test
+    @Obligation("PL-26")
+    fun `the hub says how many played without an account, and removing such a play brings them back to the form`() = test.webTest(session = kim) { client ->
+        val play = PlayLogged(gorefest7, azul, listOf(kimId), 40, kimId, test.clock.instant(), guests = 2)
+        given(play)
+
+        client.get("/gamedays/$gorefest7").page().one("section:has(h2:containsOwn(Played today)) .gf-game__meta").text() shouldBe "Kim + 2 without an account · 40 min"
+
+        val again = client.remove(play).headers["Location"]!!
+        client.get(again).page().one("#log-form input[name=guests][checked]").`val`() shouldBe "2"
     }
 
     private suspend fun io.ktor.client.HttpClient.remove(play: PlayLogged) = submitForm("/gamedays/$gorefest7/plays/remove", parameters {

@@ -1,6 +1,7 @@
 package gorefest.shell.web.gameday
 
 import gorefest.core.PlayLogged
+import gorefest.shell.gameday.whoPlayed
 import gorefest.shell.web.components.SOMEONE
 import gorefest.shell.web.components.announce
 import gorefest.shell.web.components.Level
@@ -281,7 +282,7 @@ fun HTML.gameDayPage(hub: GameDayHub) {
                 ul("gf-list") {
                     hub.played.forEach { (game, log) ->
                         li {
-                            gameRow(game, meta = "${log.players.map { hub.names[it] ?: SOMEONE }.joinToString(", ")} · ${log.minutes} min") {
+                            gameRow(game, meta = "${whoPlayed(log.players.map { hub.names[it] ?: SOMEONE }, log.guests)} · ${log.minutes} min") {
                                 // A play logged after the day says when it was logged, not played: no time then.
                                 val at = log.at.atZone(zone(gameDay))
                                 if (at.toLocalDate() == gameDay.date) span("gf-small gf-muted") { +at.toLocalTime().withSecond(0).withNano(0).toString() }
