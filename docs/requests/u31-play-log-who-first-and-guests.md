@@ -41,5 +41,6 @@ never agreed to anything, and would have to stay out of the log (plain table, er
 
 Built as designed, with these notes:
 
-- The count rides from the log through the suggestions page to "We played this", so the next log keeps it. The matcher
-  doesn't count those without an account yet (a known gap in `docs/contract/README.md`).
+- The count rides from the log through the suggestions page to "We played this", so the next log keeps it.
+- **Decided (2026-12-19):** suggestions count them too (SU-27): the table page has the same 0 to 6 picker, and
+  `Matcher.suggest(…, guests)` seats them for player count and length, not for taste.

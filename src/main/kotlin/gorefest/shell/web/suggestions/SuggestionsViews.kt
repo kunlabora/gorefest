@@ -37,7 +37,7 @@ data class TableView(
     val suggestions: Suggestions,
     val tableSize: Int,
     val me: CurrentPlayer,
-    /** Played without an account at this table (U31): carried to "We played this", not (yet) matched on. */
+    /** Played without an account at this table (U31): they count in [tableSize] and the matching, and ride along to "We played this". */
     val guests: Int = 0,
 )
 
@@ -57,10 +57,10 @@ fun HTML.tablePage(view: TableView) = page(
                 hx("target", "#suggestions")
                 hx("swap", "outerHTML")
                 hiddenInput(TABLE_SET, "1")
-                if (view.guests > 0) hiddenInput("guests", view.guests.toString())
                 section("gf-card gf-picker__panel") {
                     sectionHeading("Who's at the table?")
                     playerChips(view.event.players, view.names, checked = { view.chosen == null || it.toString() in view.chosen })
+                    guestsChoice(view.guests, idPrefix = "guests")
                     sectionHeading("How long?")
                     segmented("time", "Time", TIMES.map { it.first }, checked = view.time, idPrefix = "time")
                 }
@@ -88,7 +88,7 @@ fun TagConsumer<*>.suggestions(view: TableView) = section("gf-picker__answer") {
         when (val suggestions = view.suggestions) {
             is Suggestions.Found -> {
                 sectionHeading("Play this")
-                if (suggestions.unknown.isNotEmpty()) unknownTaste(suggestions.unknown, view.tableSize, view.event, view.names, view.me.id)
+                if (suggestions.unknown.isNotEmpty()) unknownTaste(suggestions.unknown, view.table.size, view.event, view.names, view.me.id)
                 suggestions.top.take(1).forEach { s ->
                     rankedGame(1, s.game, s.reason.text(), note = s.explainerNote()) { icon("clock"); +"~${s.minutes} min ${if (view.tableSize == 1) "for you" else "for the ${view.tableSize} of you"}" }
                     playedThis(view, s)

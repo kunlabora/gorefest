@@ -10,6 +10,7 @@ Which games a table is offered, and why.
 - **SU-2** A game's expected length follows the player count across BGG's range, rounded to 5 minutes, and scales with the group's own pace.
 - **SU-3** A game without a playing time counts as an hour, never as quick.
 - **SU-4** A game with a wild playing time range (a campaign game: max over 8 times the min and over 240 minutes) counts as its typical time for any table size, in the estimate and the time budget alike; when BGG's typical time is missing or just repeats the max, the geometric mean of the range stands in.
+- **SU-27** People without an account at the table (U31, 0 to 6, picked on the table page and carried from the log) take a seat: they count for the player count, the expected length and "for the N of you", but not for taste; a table needs at least one player with an account.
 - **SU-5** An honest wide range is not wild, and keeps scaling with the player count.
 
 ## Ranking

@@ -10,12 +10,6 @@ import gorefest.shell.web.components.*
 import io.ktor.http.Parameters
 import kotlinx.html.*
 
-/** How many played without an account (U31): a count, never a name. */
-private val GUESTS = (0..MAX_GUESTS).map(Int::toString)
-
-/** What the guests choice is called for screen readers. */
-private const val GUESTS_LEGEND = "Players without an account"
-
 /** Duration options: label to minutes. */
 val DURATIONS = listOf("15m" to 15, "30m" to 30, "45m" to 45, "1h" to 60, "90m" to 90, "2h" to 120, "3h+" to 180)
 
@@ -113,10 +107,7 @@ fun TagConsumer<*>.logForm(view: LogFormView, me: CurrentPlayer, values: Paramet
             formStep(1, "Who played?") {
                 val chosen = values.getAll("players")?.toSet() ?: setOf(me.id.toString())
                 playerChips(view.gameDay.players, view.names, checked = { it.toString() in chosen })
-                div("gf-log__guests") {
-                    heading(Level.H3, "gf-log__sub") { +"Anyone without an account?" }
-                    segmented("guests", GUESTS_LEGEND, GUESTS, checked = values["guests"]?.takeIf { it in GUESTS } ?: "0", idPrefix = "guests")
-                }
+                guestsChoice(values["guests"]?.toIntOrNull()?.takeIf { it in 0..MAX_GUESTS } ?: 0, idPrefix = "guests")
             }
             formStep(2, "The game") {
                 if (view.games.isEmpty()) p("gf-muted") { +"Nothing on the shelf yet. Search for the game you played." }

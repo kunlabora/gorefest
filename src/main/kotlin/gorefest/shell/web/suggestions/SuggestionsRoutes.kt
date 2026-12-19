@@ -61,8 +61,8 @@ suspend fun tableView(app: App, login: Login, event: TableEvent, shelf: List<Pai
     val table = chosen.map { id ->
         TablePlayer(id, names[id] ?: SOMEONE, PlayerGames(app.tastes.of(id), app.collectionSync.collection(id)), app.explainers.gamesOf(id))
     }
-    val suggestions = app.matcher.suggest(table, shelf, budget, app.clock.instant(), speed = app.groupSpeed(chosen))
-    val ticked = params.getAll("players")?.toSet() ?: emptySet<String>().takeIf { params.contains(TABLE_SET) }
     val guests = params["guests"]?.toIntOrNull()?.takeIf { it in 0..MAX_GUESTS } ?: 0
-    return TableView(event, names, ticked, chosen, params["time"] ?: "Any", suggestions, table.size, me, guests)
+    val suggestions = app.matcher.suggest(table, shelf, budget, app.clock.instant(), speed = app.groupSpeed(chosen), guests = guests)
+    val ticked = params.getAll("players")?.toSet() ?: emptySet<String>().takeIf { params.contains(TABLE_SET) }
+    return TableView(event, names, ticked, chosen, params["time"] ?: "Any", suggestions, table.size + guests, me, guests)
 }

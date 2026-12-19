@@ -67,6 +67,19 @@ class SuggestionsRoutesTest {
     }
 
     @Test
+    @Obligation("SU-27")
+    fun `the table picker counts those without an account`() = test.webTest(session = kim) { client ->
+        client.get(table).page().select("#table-form input[name=guests]").map { it.`val`() } shouldBe (0..6).map(Int::toString)
+
+        val picks = client.get("/gamedays/$gorefest7/suggestions?$TABLE_SET=1&players=$kimId&guests=5").fragment()
+        picks.one(".gf-tablebar b").text() shouldBe "6 at the table"
+        picks.select("article .gf-game__meta").first()!!.text() shouldContain "for the 6 of you"
+        // Only games for six: Azul, Cascadia and Brass stop at four.
+        picks.text() shouldNotContain "Azul"
+        picks.text() shouldNotContain "Cascadia"
+    }
+
+    @Test
     @Obligation("SU-18")
     fun `a table of one is not "the 1 of you"`() = test.webTest(session = kim) { client ->
         val picks = client.get("/gamedays/$gorefest7/suggestions?players=$kimId").fragment()

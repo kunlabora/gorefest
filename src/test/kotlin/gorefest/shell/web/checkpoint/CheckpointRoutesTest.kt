@@ -513,8 +513,8 @@ class CheckpointRoutesTest {
         client.get(log).page().one("#log-form input[name=guests][checked]").`val`() shouldBe "2"
         client.get("/gamedays/$gorefest7/log/compare?game=$azul&minutes=45&guests=2&players=$kimId").headers["Location"]!! shouldContain "guests=2"
         val table = client.get("/gamedays/$gorefest7/table?guests=2&players=$kimId").page()
-        table.one("#table-form input[name=guests]").`val`() shouldBe "2"
-        val playedThis = table.select("a").first { it.text() == "I played this" }.attr("href")
+        table.one("#table-form input[name=guests][checked]").`val`() shouldBe "2"
+        val playedThis = table.select("a").first { it.text() == "We played this" }.attr("href")
         client.get(playedThis).page().one("#log-form input[name=guests][checked]").`val`() shouldBe "2"
     }
 

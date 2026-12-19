@@ -68,7 +68,7 @@ sealed interface Suggestions {
 /**
  * `suggest(players, shelf, timeBudget) → top 3 with reasons`.
  *
- * - Hard filters: the table size is a good player count for the game (BGG poll, else the box), and
+ * - Hard filters: the table size (players plus those without an account, U31) is a good player count for the game (BGG poll, else the box), and
  *   the estimated duration fits the budget.
  * - Score: the table's mean predicted enjoyment minus λ·spread, so one miserable player costs a lot;
  *   players with few answers weigh less. Bonuses for novelty (nobody played it) and for each player at the table who really wants to play it (up to three).
@@ -91,16 +91,18 @@ class Matcher(
         now: Instant,
         speed: Double = 1.0,
         count: Int = 3,
+        guests: Int = 0,
     ): Suggestions {
-        val n = table.size
-        if (n == 0) return Suggestions.NothingFits.NoPlayers
+        if (table.isEmpty()) return Suggestions.NothingFits.NoPlayers
+        // Those without an account (U31) take a seat: they count for player count and length, not for taste.
+        val n = table.size + guests
         val playable = shelf.filter { (game, _) -> n in game.goodPlayerCounts }
         val fitting = playable.filter { (game, _) -> timeBudget == null || estimatedMinutes(game, n, speed) <= timeBudget }
         if (fitting.isEmpty()) return nothingFits(n, timeBudget, playable, speed)
 
         val predictions = table.associate { p -> p.id to predictor.enjoyment(p.games, fitting.map { it.first }, now) }
         val unknown = table.filter { it.games.history.comparisons.size < KNOWN_AFTER }.map { it.id }
-        val nobodyKnown = unknown.size == n
+        val nobodyKnown = unknown.size == table.size
         return Suggestions.Found(
             fitting.map { (game, entry) ->
                 // A game someone declared unplayed is a stranger to them: no opinion, not a guess from its features.
@@ -118,7 +120,7 @@ class Matcher(
                 val score = mean - spreadPenalty * spread + (if (novel) noveltyBonus else 0.0) + wishBonus * wishers.size.coerceAtMost(MAX_WISH_BONUS_PEOPLE) +
                     (if (teachable) explainerBonus else 0.0)
                 val minutes = estimatedMinutes(game, n, speed)
-                val reason = reason(game, table, means, spread, novel, owner?.name, wishers.map { it.name }, minutes, timeBudget, nobodyKnown, strangers.map { it.name })
+                val reason = reason(game, n, table, means, spread, novel, owner?.name, wishers.map { it.name }, minutes, timeBudget, nobodyKnown, strangers.map { it.name })
                 Suggestion(game, minutes, reason, score, if (teachable) explainers.map { it.name } else emptyList())
             }.sortedByDescending { it.score }.take(count),
             unknown,
@@ -135,10 +137,9 @@ class Matcher(
     }
 
     private fun reason(
-        game: Game, table: List<TablePlayer>, means: List<Double>, spread: Double, novel: Boolean,
+        game: Game, n: Int, table: List<TablePlayer>, means: List<Double>, spread: Double, novel: Boolean,
         eagerOwner: String?, wishers: List<String>, minutes: Int, budget: Int?, nobodyKnown: Boolean, strangers: List<String>,
     ): SuggestionReason {
-        val n = table.size
         val everyoneRated = table.all { game.id in it.games.history.comparedGames }
         val bestAtN = n in game.bestPlayers && game.bestPlayers.size <= 2
         val roomFor = budget?.takeIf { minutes <= it - 20 }

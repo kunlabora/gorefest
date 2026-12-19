@@ -142,7 +142,7 @@ Tag convention: `player:{id}`, `gameday:{id}`, `game:{bggId}`, `datepoll:{id}`, 
 
 `suggest(players, shelf, timeBudget?) → top 3 with reasons`
 
-- Hard filter: player count within BGG best/recommended; fits time budget.
+- Hard filter: player count within BGG best/recommended; fits time budget. People without an account at the table (U31, `guests`, picked on the table page) count for player count and length, not taste.
 - Score: mean predicted enjoyment − λ·spread (or least misery), blending appeal and enjoyment for unplayed games.
 - Bring requests (U20): a request is not a wish and doesn't heart anything; the matcher ignores it. The shell checks that the owner has the game in their collection before building `RequestBring` (the log doesn't know collections). Players can opt out on the collection page ("Let people see my collection to ask for games", on by default, `BringRequestsAllowedChanged`): they vanish from the ask screen and asking them is rejected (`OwnerNotAcceptingRequests`). Members' collections are visible to people on the same game day on the ask screen only; a date poll's host proposes from their own collection or BGG search, never from friends' collections. No mail or push (U19 is recorded only). Read model: `App.bringRequests` (`GameDayBringRequests.openFor/by/count/accepts`).
 - Bonuses: novelty (nobody has played), and a wish bonus per player at the table who really wants to play it (`PlayWishChanged`, up to 3 people).

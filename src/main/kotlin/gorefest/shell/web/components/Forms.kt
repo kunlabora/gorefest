@@ -1,6 +1,7 @@
 package gorefest.shell.web.components
 
 import gorefest.core.PlayerId
+import gorefest.core.gameday.MAX_GUESTS
 import gorefest.shell.web.DEFAULT_TIME_ZONE
 import java.time.LocalDate
 import kotlinx.html.DIV
@@ -226,4 +227,10 @@ fun FlowContent.inviterLine(host: PlayerId, hostName: String?, text: String) = d
         strong { attributes["style"] = "color: var(--ink)"; +(hostName ?: SOMEONE) }
         +" $text"
     }
+}
+
+/** How many played without an account (U31): a count, never a name. The log form and the table picker share it. */
+fun FlowContent.guestsChoice(checked: Int, idPrefix: String) = div("gf-guests") {
+    heading(Level.H3, "gf-guests__title") { +"Anyone without an account?" }
+    segmented("guests", "Players without an account", (0..MAX_GUESTS).map(Int::toString), checked = checked.coerceIn(0, MAX_GUESTS).toString(), idPrefix = idPrefix)
 }

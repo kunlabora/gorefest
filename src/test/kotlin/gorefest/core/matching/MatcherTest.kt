@@ -119,6 +119,19 @@ class MatcherTest {
     }
 
     @Test
+    @Obligation("SU-27")
+    fun `those without an account take a seat at the table, for player count and length`() {
+        val table = listOf(player("Kim"))
+
+        matcher.suggest(table, shelf(azul, codenames, ti4), null, now, guests = 5).names().toSet() shouldBe setOf("Codenames", "Twilight Imperium: Fourth Edition")
+        matcher.suggest(table, shelf(azul, brass), null, now, guests = 6) shouldBe Suggestions.NothingFits.NoGameForTableSize(7)
+        val at4 = (matcher.suggest(table, shelf(azul), null, now, guests = 3) as Suggestions.Found).top.single().minutes
+        at4 shouldBe Matcher.estimatedMinutes(azul, 4)
+        // Without anyone with an account there's no table.
+        matcher.suggest(emptyList(), shelf(codenames), null, now, guests = 3) shouldBe Suggestions.NothingFits.NoPlayers
+    }
+
+    @Test
     @Obligation("SU-21")
     fun `nothing for this many players says so`() {
         val result = matcher.suggest(List(7) { player("P$it") }, shelf(azul, brass), null, now)

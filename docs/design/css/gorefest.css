@@ -140,6 +140,9 @@ button.gf-link { display: inline-flex; align-items: center; min-height: 44px; pa
 .gf-chip:has(input:checked) .gf-avatar { display: none; }
 .gf-chip:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 
+/* How many played without an account (U31): the log form and the table picker. */
+.gf-guests { display: grid; gap: 10px; margin-top: 14px; }
+.gf-guests__title { margin: 0; font: 700 15px/20px var(--font-sans); color: var(--ink-muted); }
 .gf-seg { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: var(--surface-sunk); border: 1px solid var(--line); }
 .gf-seg label { position: relative; flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0 var(--space-1); border: 2px solid transparent; border-radius: 9px; font: 700 15px/1 var(--font-sans); color: var(--ink-muted); cursor: pointer; white-space: nowrap; }
 .gf-seg input { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
@@ -652,8 +655,7 @@ a.gf-wordmark { text-decoration: none; border-radius: var(--radius-sm); }
 .gf-log__head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 22px; }
 .gf-log { display: grid; gap: var(--space-5); align-items: start; }
 .gf-log__sub { margin: 0; font: 700 15px/20px var(--font-sans); color: var(--ink-muted); }
-.gf-log__search, .gf-log__guests { display: grid; gap: 10px; }
-.gf-log__guests { margin-top: 14px; }
+.gf-log__search { display: grid; gap: 10px; }
 /* As many as fit, but wide enough for "Carcassonne" on one line. */
 .gf-log .gf-tiles { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
 .gf-log__summary { display: none; }
