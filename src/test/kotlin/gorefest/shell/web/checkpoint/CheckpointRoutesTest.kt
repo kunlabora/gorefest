@@ -509,18 +509,26 @@ class CheckpointRoutesTest {
         logged.headers["HX-Redirect"]!! shouldContain "guests=2"
         app.plays.on(gorefest7).single().guests shouldBe 2
 
-        // The next log starts with that table again, those without an account included.
+        // The next log starts with that table again, those without an account included: from the hub, and from a suggestion.
         client.get(log).page().one("#log-form input[name=guests][checked]").`val`() shouldBe "2"
+        client.get("/gamedays/$gorefest7/log/compare?game=$azul&minutes=45&guests=2&players=$kimId").headers["Location"]!! shouldContain "guests=2"
+        val table = client.get("/gamedays/$gorefest7/table?guests=2&players=$kimId").page()
+        table.one("#table-form input[name=guests]").`val`() shouldBe "2"
+        val playedThis = table.select("a").first { it.text() == "I played this" }.attr("href")
+        client.get(playedThis).page().one("#log-form input[name=guests][checked]").`val`() shouldBe "2"
     }
 
     @Test
     @Obligation("PL-25")
     fun `too many without an account is refused with the form kept`() = test.webTest(session = kim) { client ->
         val form = client.htmxPost(log, parameters {
-            append("game", azul.toString()); append("players", kimId.toString()); append("guests", "99"); append("duration", "45m")
+            append("game", azul.toString()); append("players", kimId.toString()); append("guests", "7"); append("duration", "45m")
         }).fragment()
 
         form.one("[role=alert]").text() shouldBe "That's more people without an account than one table holds"
+        // The summary agrees with what's ticked.
+        form.one("input[name=guests][checked]").`val`() shouldBe "0"
+        form.one("[data-log=about]").text() shouldBe "1 player · about 45 min"
         app.plays.on(gorefest7).shouldBeEmpty()
     }
 

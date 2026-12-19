@@ -1,5 +1,6 @@
 package gorefest.shell.web.suggestions
 
+import gorefest.core.gameday.MAX_GUESTS
 import gorefest.core.PlayerId
 import gorefest.shell.web.components.SOMEONE
 import gorefest.core.game.Game
@@ -62,5 +63,6 @@ suspend fun tableView(app: App, login: Login, event: TableEvent, shelf: List<Pai
     }
     val suggestions = app.matcher.suggest(table, shelf, budget, app.clock.instant(), speed = app.groupSpeed(chosen))
     val ticked = params.getAll("players")?.toSet() ?: emptySet<String>().takeIf { params.contains(TABLE_SET) }
-    return TableView(event, names, ticked, chosen, params["time"] ?: "Any", suggestions, table.size, me)
+    val guests = params["guests"]?.toIntOrNull()?.takeIf { it in 0..MAX_GUESTS } ?: 0
+    return TableView(event, names, ticked, chosen, params["time"] ?: "Any", suggestions, table.size, me, guests)
 }

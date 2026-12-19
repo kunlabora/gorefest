@@ -20,7 +20,7 @@ account, so they couldn't be ticked.
 
 - **Events:** no new type. `PlayLogged` gets `guests: Int = 0` (a field with a default: old rows decode as 0). A count,
   never a name: nothing identifying enters the log. `PlayLogged.tableSize = players.size + guests`.
-- **Decider:** `LogPlayDecider` refuses a count outside 0..`MAX_GUESTS` (20) with `Rejection.TooManyGuests`. A play still
+- **Decider:** `LogPlayDecider` refuses a count outside 0..`MAX_GUESTS` with `Rejection.TooManyGuests`. A play still
   needs at least one ticked player (`NobodyPlayed`): a play nobody with an account was at teaches nothing.
 - **Read model / matcher:** group speed compares with the box time for `tableSize`, not only those with an account.
   Played status, wishes and taste only ever concern players with an account: no change.
@@ -38,3 +38,8 @@ never agreed to anything, and would have to stay out of the log (plain table, er
 - [x] PL-25: the form counts people without an account, the log keeps it, the next log starts with it; an implausible count is refused.
 - [x] PL-26: hub and recap show "+ N without an account"; group speed counts them; a removed play brings them back to the form.
 - [x] Event evolution: a field with a default only; `EventCompatibilityTest` has a sample with and without it.
+
+Built as designed, with these notes:
+
+- The count rides from the log through the suggestions page to "We played this", so the next log keeps it. The matcher
+  doesn't count those without an account yet (a known gap in `docs/contract/README.md`).

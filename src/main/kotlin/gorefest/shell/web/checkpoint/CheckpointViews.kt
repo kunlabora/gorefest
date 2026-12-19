@@ -4,13 +4,14 @@ import gorefest.core.BggId
 import gorefest.core.PlayerId
 import gorefest.core.game.Game
 import gorefest.core.gameday.GameDaySummary
+import gorefest.core.gameday.MAX_GUESTS
 import gorefest.shell.web.CurrentPlayer
 import gorefest.shell.web.components.*
 import io.ktor.http.Parameters
 import kotlinx.html.*
 
 /** How many played without an account (U31): a count, never a name. */
-private val GUESTS = (0..6).map(Int::toString)
+private val GUESTS = (0..MAX_GUESTS).map(Int::toString)
 
 /** What the guests choice is called for screen readers. */
 private const val GUESTS_LEGEND = "Players without an account"
@@ -56,7 +57,7 @@ private fun durationText(label: String): String {
 private fun logSummary(view: LogFormView, values: Parameters): LogSummary {
     val chosen = values["game"] ?: view.games.firstOrNull()?.id?.toString()
     val ticked = values.getAll("players")?.size ?: 1
-    val guests = values["guests"]?.toIntOrNull() ?: 0
+    val guests = values["guests"]?.toIntOrNull()?.takeIf { it in 0..MAX_GUESTS } ?: 0
     val game = view.games.firstOrNull { it.id.toString() == chosen }
     return LogSummary(game?.name, ticked + guests, values["duration"] ?: "45m", alone = ticked == 1 && guests == 0 && view.gameDay.players.size > 1, minPlayers = game?.minPlayers ?: 1)
 }

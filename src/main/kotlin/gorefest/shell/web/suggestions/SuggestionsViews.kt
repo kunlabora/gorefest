@@ -37,6 +37,8 @@ data class TableView(
     val suggestions: Suggestions,
     val tableSize: Int,
     val me: CurrentPlayer,
+    /** Played without an account at this table (U31): carried to "We played this", not (yet) matched on. */
+    val guests: Int = 0,
 )
 
 fun HTML.tablePage(view: TableView) = page(
@@ -55,6 +57,7 @@ fun HTML.tablePage(view: TableView) = page(
                 hx("target", "#suggestions")
                 hx("swap", "outerHTML")
                 hiddenInput(TABLE_SET, "1")
+                if (view.guests > 0) hiddenInput("guests", view.guests.toString())
                 section("gf-card gf-picker__panel") {
                     sectionHeading("Who's at the table?")
                     playerChips(view.event.players, view.names, checked = { view.chosen == null || it.toString() in view.chosen })
@@ -155,6 +158,6 @@ private fun Suggestion.explainerNote() = explainers.takeIf { it.isNotEmpty() }?.
 /** "We played this": the log with this game and this table filled in, so nobody logs a table of one by mistake (U23). */
 private fun FlowContent.playedThis(view: TableView, s: Suggestion) {
     val log = view.event.log ?: return
-    val href = "$log?game=${s.game.id}&" + view.table.joinToString("&") { "players=$it" }
+    val href = "$log?game=${s.game.id}&" + (if (view.guests > 0) "guests=${view.guests}&" else "") + view.table.joinToString("&") { "players=$it" }
     linkButton(href, if (view.tableSize == 1) "I played this" else "We played this", ButtonStyle.GHOST, ButtonSize.SMALL, says = "Log ${s.game.name} for this table")
 }

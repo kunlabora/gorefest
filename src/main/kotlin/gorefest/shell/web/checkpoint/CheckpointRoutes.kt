@@ -100,7 +100,7 @@ fun Route.checkpointRoutes(app: App) {
             val log = PlayLogged(gameDay.id, game.id, players, minutes, me.id, app.clock.instant(), guests)
             when (val decision = app.commands.handle(LogPlayDecider, log)) {
                 // Logging the same game again, by whoever was asked about it the first time, asks nothing more (U23).
-                is Decision.Accepted -> if (form["again"] == game.id.toString()) redirect(tableLink(gameDay, form.playersAt(gameDay)))
+                is Decision.Accepted -> if (form["again"] == game.id.toString()) redirect(tableLink(gameDay, form.playersAt(gameDay), form.guests))
                 else redirect("/gamedays/${gameDay.id}/log/compare?game=${game.id}&minutes=$minutes&guests=$guests&${players.joinToString("&") { "players=$it" }}")
                 is Decision.Rejected -> respondFragment { logForm(view, me, form, decision.reason.message()) }
             }
@@ -115,7 +115,7 @@ fun Route.checkpointRoutes(app: App) {
             val players = call.parameters.playersAt(gameDay)
             val minutes = call.parameters["minutes"]?.toIntOrNull()?.takeIf { it in 0..MAX_MINUTES } ?: 0
             val guests = call.parameters.guests
-            val tableLink = tableLink(gameDay, players)
+            val tableLink = tableLink(gameDay, players, guests)
             // "Which did you enjoy more?" is about your own play: logging someone else's table asks nothing.
             if (me.id !in players) return@authenticated redirect(tableLink)
             val player = PlayerGames(app.tastes.of(me.id), app.collectionSync.collection(me.id))
@@ -194,8 +194,8 @@ private suspend fun logFormView(app: App, gameDay: GameDaySummary, game: Game?):
 }
 
 /** After logging: suggestions for that table, or the hub once the game day is over (no next game to pick there). */
-private fun tableLink(gameDay: GameDaySummary, players: List<PlayerId>) = if (gameDay.ended) "/gamedays/${gameDay.id}"
-else "/gamedays/${gameDay.id}/table?" + players.joinToString("&") { "players=${it.toString().urlEncoded()}" }
+private fun tableLink(gameDay: GameDaySummary, players: List<PlayerId>, guests: Int) = if (gameDay.ended) "/gamedays/${gameDay.id}"
+else "/gamedays/${gameDay.id}/table?" + (if (guests > 0) "guests=$guests&" else "") + players.joinToString("&") { "players=${it.toString().urlEncoded()}" }
 
 /**
  * What the log form starts with (U23): the game, table and length asked for (a suggestion, or a play just removed);

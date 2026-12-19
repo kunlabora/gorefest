@@ -13,7 +13,7 @@ data class RecapLine(val game: String, val players: List<String>, val minutes: I
 
 /** [names], then how many played without an account (U31), if any. */
 fun whoPlayed(names: List<String>, guests: Int): String =
-    (names + listOfNotNull(if (guests > 0) "+ $guests without an account" else null)).joinToString(", ").replace(", +", " +")
+    names.joinToString(", ") + if (guests > 0) " + $guests without an account" else ""
 
 /** What was played at a game day: one line per play log, plus the totals. */
 data class Recap(val lines: List<RecapLine>) {

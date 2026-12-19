@@ -39,7 +39,7 @@ val PlayLogged.key get() = PlayKey(gameDay, game, loggedBy, at)
 val PlayRemoved.key get() = PlayKey(gameDay, game, loggedBy, loggedAt)
 
 /** The most people without an account one play can name (U31). */
-const val MAX_GUESTS = 20
+const val MAX_GUESTS = 6
 
 object LogPlayDecider : Decider<PlayLogged, LogPlayDecider.State, PlayLogged> {
     data class State(val date: LocalDate? = null, val zone: ZoneId = ZoneId.of("UTC"), val open: Boolean = false, val cancelled: Boolean = false, val joined: Set<PlayerId> = emptySet())

@@ -76,6 +76,18 @@ class GameDayCloserTest {
     }
 
     @Test
+    @Obligation("PL-26")
+    suspend fun `the summary counts those who played without an account`() {
+        app.db.transaction { app.store.append(listOf(PlayLogged(gorefest7, cascadia, listOf(anna), 30, anna, Instant.parse("2026-09-27T12:00:00Z"), guests = 2))) }
+        app.catchUp()
+        test.clock.now = Instant.parse("2026-09-27T22:00:00Z")
+
+        app.closer.closeDue()
+
+        test.mailbox.latestTo("kim@example.com")!!.text shouldContain "- Cascadia: Anna + 2 without an account · 30 min"
+    }
+
+    @Test
     @Obligation("GD-33")
     suspend fun `one recipient failing does not stop the others getting their recap`() {
         val delivered = mutableListOf<String>()
